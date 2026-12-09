@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карточка персонажа Pudge (Dota 2)</title>
+    <link rel="stylesheet" href="css/pudge.css">
+</head>
+<body>
+
+    <button id="theme-btn" onclick="toggleTheme()">Светлая</button>
+    <a href="index.html" class="back-link">← На главную</a>
+    <a href="auth.html" class="auth-link" id="auth-link">Войти / Регистрация</a>
+
+    <h1>Pudge — Мясник с Поля Битвы</h1>
+    <h3>«Спасибо, дружище. Ты тоже аппетитно выглядишь»</h3>
+
+    <div class="role-block">
+        <span class="role-tag">Инициатор</span>
+        <span class="role-tag">Танк</span>
+        <span class="role-tag">Disabler</span>
+        <span class="role-tag">Позиция 3 / 4</span>
+    </div>
+
+    <p class="difficulty">Сложность: <span class="stars">★★☆</span></p>
+
+    <div class="hook-zone">
+        <div class="hook-container">
+            <div id="hook-box">
+                <img id="hook" src="images/abilities/pudge/hook.png" alt="Hook" draggable="false">
+            </div>
+            <div id="rune-box">
+                <img id="rune" src="images/items/rune.webp" alt="Rune" draggable="false">
+            </div>
+        </div>
+    </div>
+
+    <p class="rune-counter">Поймано рун: <span id="rune-count">0</span></p>
+    <button id="reset-rune-btn" onclick="resetRuneCount()">Сбросить счётчик рун</button>
+
+    <hr>
+
+    <div class="container_info">
+        <div class="left-column">
+            <div class="skin-name-wrapper">
+                <p class="current-skin-name" id="current-skin-name"></p>
+            </div>
+
+            <img src="images/characters/pudge.png" alt="Pudge" class="Main_image">
+
+            <div class="skin-picker">
+                <p class="skin-label">Выбери скин:</p>
+                <div class="skin-thumbnails">
+                    <div class="skin-thumb active"
+                         data-skin="images/characters/pudge.png"
+                         data-name=""
+                         onclick="applySkin(this)">
+                        <img src="images/characters/pudge.png" alt="Базовый">
+                    </div>
+                    <div class="skin-thumb"
+                         data-skin="images/skins/pudge/Tools_of_the_Mad.png"
+                         data-name="Tools of the Mad Harvester"
+                         onclick="applySkin(this)">
+                        <img src="images/skins/pudge/Tools_of_the_Mad.png" alt="Tools of the Mad Harvester">
+                    </div>
+                    <div class="skin-thumb"
+                         data-skin="images/skins/pudge/Cosmetic_icon_Gladiator_Revenge.png"
+                         data-name="Gladiator Revenge"
+                         onclick="applySkin(this)">
+                        <img src="images/skins/pudge/Cosmetic_icon_Gladiator_Revenge.png" alt="Gladiator Revenge">
+                    </div>
+                    <div class="skin-thumb"
+                         data-skin="images/skins/pudge/Cosmetic_icon_Murder_of_Crows.png"
+                         data-name="Murder of Crows"
+                         onclick="applySkin(this)">
+                        <img src="images/skins/pudge/Cosmetic_icon_Murder_of_Crows.png" alt="Murder of Crows">
+                    </div>
+                    <div class="skin-thumb"
+                         data-skin="images/skins/pudge/The_Ol_Choppers_Set.png"
+                         data-name="The Ol' Chopper's Set"
+                         onclick="applySkin(this)">
+                        <img src="images/skins/pudge/The_Ol_Choppers_Set.png" alt="The Ol' Chopper's Set">
+                    </div>
+                </div>
+                <button id="reset-skin-btn" onclick="resetSkin()">Сбросить скин</button>
+            </div>
+        </div>
+
+        <div class="info-text">
+            <p class="Text_photo">
+                Pudge — это герой-инициатор в Dota 2, который специализируется на вытаскивании врагов из безопасных мест. Его главное оружие — Мясной крюк, а характерная черта — невероятная живучесть и способность восстанавливать здоровье, поедая противников.
+            </p>
+
+            <h2>Способности Pudge</h2>
+
+            <!-- Q - Meat Hook -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/pudge/q_hook.png" alt="Meat Hook" class="ability-icon">
+                    <span class="ability-key">Q</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Meat Hook</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> направленная на точку</span>
+                            <span><b>ТИП УРОНА:</b> чистый</span>
+                            <span><b>СКВОЗЬ НЕВОСПРИИМЧИВОСТЬ:</b> да</span>
+                        </div>
+                        <p>Бросает окровавленный крюк в указанную цель или в выбранном направлении. Крюк зацепится за первое существо, в которое попадёт, и притащит его к владельцу способности. Вражеским героям крюк наносит урон, а недревних крипов он убивает сразу.</p>
+                        <ul class="hook-list">
+                            <li>Останавливает прерываемые заклинания у врагов.</li>
+                            <li>Действует на невидимых существ.</li>
+                            <li>Крюк проходит сквозь деревья, возвышенности, постройки, древних крипов и Рошана.</li>
+                            <li>Притягивает союзников, но не наносит им урон.</li>
+                            <li>Крюк может притягивать руны. В таком случае мана за его применение сразу вернётся.</li>
+                        </ul>
+                        <div class="hook-stats">
+                            <span><b>УРОН:</b> 150 / 220 / 290 / 360</span>
+                            <span><b>ДАЛЬНОСТЬ ПРИМЕНЕНИЯ:</b> 1300</span>
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 18 / 16 / 14 / 12</span>
+                            <span><b>МАНА:</b> 120</span>
+                        </div>
+                        <p class="quote">Крюк мясника — это воплощение кошмара: его изогнутое лезвие всем своим видом требует крови.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- W - Rot -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/pudge/w_rot.jpg" alt="Rot" class="ability-icon">
+                    <span class="ability-key">W</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Rot</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> переключаемая</span>
+                            <span><b>ТИП УРОНА:</b> магический</span>
+                            <span><b>СКВОЗЬ НЕВОСПРИИМЧИВОСТЬ:</b> нет</span>
+                        </div>
+                        <p>Ядовитое облако, которое замедляет врагов и наносит значительный урон как им, так и владельцу способности.</p>
+                        <ul class="hook-list">
+                            <li>Не останавливает прерываемые заклинания.</li>
+                            <li>Действует на невидимых врагов.</li>
+                            <li>Эту способность нельзя выключить, если герой обезмолвлен.</li>
+                            <li>Владелец этой способности не может умереть от её урона.</li>
+                        </ul>
+                        <div class="hook-stats">
+                            <span><b>РАДИУС:</b> 250</span>
+                            <span><b>ЗАМЕДЛЕНИЕ ПЕРЕДВИЖЕНИЯ:</b> 14% / 20% / 26% / 32%</span>
+                            <span><b>УРОН:</b> 30 / 60 / 90 / 120</span>
+                        </div>
+                        <p class="quote">Чувствуете удушающий запах гнили? Это ядовитый газ, что источает прелая пухнущая плоть мясника.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E - Meat Shield -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/pudge/e_meat_shield.webp" alt="Meat Shield" class="ability-icon">
+                    <span class="ability-key">E</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Meat Shield</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> ненаправленная</span>
+                            <span><b>МОЖНО РАЗВЕЯТЬ:</b> нельзя развеять</span>
+                        </div>
+                        <p>Герой покрывает себя слоем плоти, который блокирует часть любого получаемого урона.</p>
+                        <div class="hook-stats">
+                            <span><b>БЛОК УРОНА:</b> 8 / 14 / 20 / 26</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ:</b> 4 / 5 / 6 / 7</span>
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 20 / 19 / 18 / 17</span>
+                            <span><b>МАНА:</b> 65 / 70 / 75 / 80</span>
+                        </div>
+                        <p class="quote">Мясник не понаслышке знает, каково это — быть толстокожим.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- R - Dismember -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/pudge/r_dismember.webp" alt="Dismember" class="ability-icon">
+                    <span class="ability-key ultimate">R</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Dismember — Ультимейт</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> прерываемая</span>
+                            <span><b>ДЕЙСТВУЕТ НА:</b> вражеских существ</span>
+                            <span><b>ТИП УРОНА:</b> магический</span>
+                            <span><b>СКВОЗЬ НЕВОСПРИИМЧИВОСТЬ:</b> да</span>
+                            <span><b>МОЖНО РАЗВЕЯТЬ:</b> только сильным развеиванием</span>
+                        </div>
+                        <p>ПРЕРЫВАЕМАЯ — герой заживо пожирает врага, оглушая его и нанося периодический урон, который зависит от силы владельца способности и излечивает его на столько же, сколько наносит урона. Жертва притягивается со скоростью 75 единиц в секунду, пока расстояние не сократится до 125 единиц.</p>
+                        <ul class="hook-list">
+                            <li>Способность не прервётся, если её цель станет невидимой.</li>
+                        </ul>
+                        <div class="hook-stats">
+                            <span><b>УРОН В СЕКУНДУ:</b> 80 / 100 / 120</span>
+                            <span><b>МНОЖИТЕЛЬ СИЛЫ:</b> 0.3 / 0.6 / 0.9</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ:</b> 2.75</span>
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 30 / 25 / 20</span>
+                            <span><b>МАНА:</b> 100 / 130 / 170</span>
+                        </div>
+                        <p class="quote">«Есть с падалью одна загвоздка: час как поел — и опять голодный!»</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bonus-icons">
+                <div class="flesh-block">
+                    <img src="images/items/passive.jpg" alt="Flesh Heap" id="flesh-icon" class="flesh-icon">
+                    <div id="flesh-tooltip"></div>
+                </div>
+                <div class="shard-block">
+                    <img src="images/items/shard.webp" alt="Aghanim's Shard" id="shard-icon" class="shard-icon">
+                    <div id="shard-tooltip"></div>
+                </div>
+                <div class="scepter-block">
+                    <img src="images/items/scepter.png" alt="Aghanim's Scepter" id="scepter-icon" class="scepter-icon">
+                    <div id="scepter-tooltip"></div>
+                </div>
+                <div class="talent-block">
+                    <img src="images/abilities/pudge/talent_tree.png" alt="Talent Tree" id="talent-icon" class="talent-icon">
+                    <div id="talent-tooltip">
+                        <img src="images/abilities/pudge/talent_tree_big.png" alt="Дерево талантов Pudge">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Характеристики :</h2>
+
+    <div class="stats-bars">
+        <div class="stat-row">
+            <span class="stat-label">Живучесть</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="100%"></div></div>
+            <span class="stat-num">5 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Точность (крюк)</span>
+            <div class="stat-bar"><div class="stat-fill low" data-width="60%"></div></div>
+            <span class="stat-num">3 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Урон</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="80%"></div></div>
+            <span class="stat-num">4 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Защита</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="80%"></div></div>
+            <span class="stat-num">4 / 5</span>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Прирост по уровням</h2>
+
+    <div class="level-slider-block">
+        <label for="level-slider" class="level-label">Уровень: <span id="level-value">1</span></label>
+        <input type="range" id="level-slider" min="1" max="30" value="1" step="1">
+
+        <div class="level-stats">
+            <div class="level-stat-row"><span class="level-stat-name">Сила</span><span class="level-stat-val" id="stat-str">25.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Ловкость</span><span class="level-stat-val" id="stat-agi">13.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Интеллект</span><span class="level-stat-val" id="stat-int">16.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Здоровье</span><span class="level-stat-val" id="stat-hp">670</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Мана</span><span class="level-stat-val" id="stat-mp">267</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Броня</span><span class="level-stat-val" id="stat-armor">2.17</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Урон</span><span class="level-stat-val" id="stat-dmg">70–76</span></div>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Плюсы и минусы</h2>
+
+    <div class="pros-cons">
+        <div class="pros">
+            <h3>Плюсы героя</h3>
+            <ul>
+                <li><b>Огромный запас здоровья и выживаемость:</b> пассивная способность Flesh Heap даёт дополнительную силу за каждого убитого врага рядом и сопротивление магии, превращая Пуджа в мощного живого щита в лейте.</li>
+                <li><b>Потенциал к соло-убийствам с ранних минут:</b> связка Meat Hook + Rot + Dismember позволяет инициировать драки и убивать одиночные цели на линии уже с 6–7 уровня.</li>
+                <li><b>Инструмент спасения союзников:</b> с покупкой Aghanim's Shard способность Dismember можно использовать на союзника (проглотить его), делая его неуязвимым и исцеляя.</li>
+                <li><b>Чистый урон и контроль:</b> крюк (Meat Hook) наносит чистый урон и пробивает любую защиту, а ультимейт (Dismember) даёт надёжный длительный стан.</li>
+                <li><b>Возможность переломить ход игры:</b> удачный хук из тумана войны по вражескому керри может выиграть всю драку.</li>
+            </ul>
+        </div>
+        <div class="cons">
+            <h3>Минусы героя</h3>
+            <ul>
+                <li><b>Сильная зависимость от попаданий:</b> если вы промахиваетесь хуками, полезность героя в драке резко падает.</li>
+                <li><b>Уязвимость к героям с высокой мобильностью и эскейпами:</b> персонажи вроде Anti-Mage, Puck, Morphling легко уворачиваются от хука и наказывают Пуджа.</li>
+                <li><b>Медленный старт и проблемы при отставании:</b> если игра идёт тяжело и Пудж не успевает набирать заряды от Flesh Heap или получать предметы, в середине и конце игры он превращается в «бесполезный кусок мяса», который просто впитывает урон, не нанося импакта.</li>
+                <li><b>Маленькая скорость передвижения в начале:</b> базовая скорость бега (275) делает его уязвимым к харассу на линии, пока не появятся сапоги или Rot для размена.</li>
+                <li><b>Спорная роль в мете:</b> позиционирование Пуджа требует понимания, так как он слабо подходит на роль пассивного классического саппорта в ряде сборок.</li>
+            </ul>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Частые сборки</h2>
+
+    <div class="builds-section">
+        <button class="build-tab" onclick="showBuild('pos1', this)">Позиция 1</button>
+        <button class="build-tab" onclick="showBuild('pos2', this)">Позиция 2</button>
+        <button class="build-tab active" onclick="showBuild('pos3', this)">Позиция 3</button>
+        <button class="build-tab" onclick="showBuild('pos4', this)">Позиция 4</button>
+        <button class="build-tab" onclick="showBuild('pos5', this)">Позиция 5</button>
+
+        <div class="build-item" id="build-pos1">
+            <img src="images/builds/mirana/pos1.png" alt="Сборка Позиция 1">
+        </div>
+        <div class="build-item" id="build-pos2">
+            <img src="images/builds/mirana/pos2.png" alt="Сборка Позиция 2">
+        </div>
+        <div class="build-item active" id="build-pos3">
+            <img src="images/builds/mirana/pos3.png" alt="Сборка Позиция 3">
+        </div>
+        <div class="build-item" id="build-pos4">
+            <img src="images/builds/mirana/pos4.png" alt="Сборка Позиция 4">
+        </div>
+        <div class="build-item" id="build-pos5">
+            <img src="images/builds/mirana/pos5.png" alt="Сборка Позиция 5">
+        </div>
+    </div>
+
+    <hr>
+
+    <form id="form" style="display: none;" onsubmit="save(event)">
+        <h3>Редактирование реплики</h3>
+        <label>Действие:</label>
+        <input type="text" id="inpTitle" required maxlength="60" />
+        <label>Текст:</label>
+        <textarea id="inpText" required maxlength="300"></textarea>
+        <br /><br />
+        <button type="submit">Сохранить</button>
+        <button type="button" onclick="closeForm()">Отмена</button>
+        <input type="hidden" id="editId" />
+    </form>
+
+    <div class="phrases-section">
+        <h2>Любимые реплики Pudge</h2>
+        <div class="phrases">
+            <div class="phrase">
+                <h3 id="title1">Убийство врага</h3>
+                <p id="text1">«Хм-м, попробуй жизнь на вкус!»</p>
+                <button onclick="edit(1)">Изменить</button>
+            </div>
+            <div class="phrase">
+                <h3 id="title2">Смерть</h3>
+                <p id="text2">«Порежьте меня на кусочки, я бы сделал для вас то же самое.»</p>
+                <button onclick="edit(2)">Изменить</button>
+            </div>
+            <div class="phrase">
+                <h3 id="title3">Возрождение</h3>
+                <p id="text3">«Я как шаверма - если не повезло, будешь страдать.»</p>
+                <button onclick="edit(3)">Изменить</button>
+            </div>
+        </div>
+        <div class="phrases-actions">
+            <button id="reset-btn" onclick="resetPhrases()">Сбросить реплики</button>
+        </div>
+        <p class="all-phrases-link">
+            <a href="https://dota2.fandom.com/ru/wiki/Pudge/%D0%A0%D0%B5%D0%BF%D0%BB%D0%B8%D0%BA%D0%B8" target="_blank" rel="noopener noreferrer">
+                Все реплики Пуджа на Dota 2 Wiki →
+            </a>
+        </p>
+    </div>
+
+    </div>
+
+    <footer class="site-footer">
+        <p>Game Character Portal · Учебный проект · FastAPI + PostgreSQL · 2026</p>
+    </footer>
+    
+    <script>
+        document.addEventListener("mousemove", function(e) {
+            let y = e.clientY, h = window.innerHeight;
+            document.body.classList.remove("zone-1", "zone-2", "zone-3");
+            if (y < h / 3) document.body.classList.add("zone-1");
+            else if (y < h * 2 / 3) document.body.classList.add("zone-2");
+            else document.body.classList.add("zone-3");
+        });
+
+        function toggleTheme() {
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (body.classList.contains("light")) {
+                body.classList.remove("light");
+                btn.innerHTML = "Светлая";
+                localStorage.setItem("theme", "dark");
+            } else {
+                body.classList.add("light");
+                btn.innerHTML = "Тёмная";
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        (function applySavedTheme() {
+            var theme = localStorage.getItem("theme");
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (theme === "light") {
+                body.classList.add("light");
+                if (btn) btn.innerHTML = "Тёмная";
+            }
+        })();
+
+        // Tooltips
+        let fleshIcon = document.getElementById("flesh-icon");
+        let fleshTip = document.getElementById("flesh-tooltip");
+        fleshIcon.addEventListener("mouseover", function() {
+            fleshTip.innerHTML = "<b>Flesh Heap</b><br>С каждым героем, убитым владельцем этой способности, его кожа утолщается, а сила увеличивается на 2.";
+            fleshTip.style.display = "block";
+        });
+        fleshIcon.addEventListener("mouseout", function() { fleshTip.style.display = "none"; });
+
+        let shardIcon = document.getElementById("shard-icon");
+        let shardTip = document.getElementById("shard-tooltip");
+        shardIcon.addEventListener("mouseover", function() {
+            shardTip.innerHTML = "<b>Aghanim's Shard</b><br>Даёт дополнительный чистый урон в размере 20% от пройденного жертвой расстояния.";
+            shardTip.style.display = "block";
+        });
+        shardIcon.addEventListener("mouseout", function() { shardTip.style.display = "none"; });
+
+        let scepterIcon = document.getElementById("scepter-icon");
+        let scepterTip = document.getElementById("scepter-tooltip");
+        scepterIcon.addEventListener("mouseover", function() {
+            scepterTip.innerHTML = "<b>Aghanim's Scepter</b><br>Увеличивает радиус и урон способности.";
+            scepterTip.style.display = "block";
+        });
+        scepterIcon.addEventListener("mouseout", function() { scepterTip.style.display = "none"; });
+
+        let talentIcon = document.getElementById("talent-icon");
+        let talentTip = document.getElementById("talent-tooltip");
+        talentIcon.addEventListener("mouseover", function() { talentTip.style.display = "block"; });
+        talentIcon.addEventListener("mouseout", function() { talentTip.style.display = "none"; });
+
+        document.querySelectorAll(".spoiler-btn").forEach(function(btn) {
+            btn.addEventListener("click", function() {
+                let desc = btn.nextElementSibling;
+                desc.classList.toggle("open");
+                btn.classList.toggle("open");
+            });
+        });
+
+        function edit(num) {
+            document.getElementById("form").style.display = "block";
+            document.getElementById("editId").value = num;
+            document.getElementById("inpTitle").value = document.getElementById("title" + num).textContent;
+            document.getElementById("inpText").value = document.getElementById("text" + num).textContent;
+            document.getElementById("form").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function save(event) {
+            event.preventDefault();
+            let num = document.getElementById("editId").value;
+            let title = document.getElementById("inpTitle").value.trim();
+            let text = document.getElementById("inpText").value.trim();
+            if (!title || !text) { alert("Заполните оба поля!"); return; }
+            document.getElementById("title" + num).textContent = title;
+            document.getElementById("text" + num).textContent = text;
+            closeForm();
+        }
+
+        function closeForm() {
+            document.getElementById("form").style.display = "none";
+            document.getElementById("inpTitle").value = "";
+            document.getElementById("inpText").value = "";
+            document.getElementById("editId").value = "";
+        }
+
+        function resetPhrases() {
+            const defaults = {
+                1: { title: "Убийство врага", text: "«Хм-м, попробуй жизнь на вкус!»" },
+                2: { title: "Смерть",          text: "«Порежьте меня на кусочки, я бы сделал для вас то же самое.»" },
+                3: { title: "Возрождение",     text: "«Я как шаверма - если не повезло, будешь страдать.»" }
+            };
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById("title" + i).textContent = defaults[i].title;
+                document.getElementById("text" + i).textContent  = defaults[i].text;
+            }
+            closeForm();
+            alert("Реплики сброшены к исходным!");
+        }
+
+        function incrementRuneCount() {
+            const el = document.getElementById("rune-count");
+            el.textContent = parseInt(el.textContent, 10) + 1;
+        }
+
+        function resetRuneCount() {
+            document.getElementById("rune-count").textContent = 0;
+        }
+
+        window.addEventListener("load", function() {
+            setTimeout(function() {
+                document.querySelectorAll(".stat-fill").forEach(function(fill) {
+                    fill.style.width = fill.dataset.width;
+                });
+            }, 100);
+        });
+
+        (function initLevelSlider() {
+            const BASE_STR = 25, STR_GAIN = 3.0;
+            const BASE_AGI = 13, AGI_GAIN = 1.4;
+            const BASE_INT = 16, INT_GAIN = 1.8;
+            const BASE_DMG_LOW = 45, BASE_DMG_HIGH = 51;
+            const slider = document.getElementById("level-slider");
+            if (!slider) return;
+            function updateLevel() {
+                const lvl = parseInt(slider.value, 10);
+                const g = lvl - 1;
+                const str = BASE_STR + STR_GAIN * g;
+                const agi = BASE_AGI + AGI_GAIN * g;
+                const int = BASE_INT + INT_GAIN * g;
+                document.getElementById("level-value").textContent = lvl;
+                document.getElementById("stat-str").textContent = str.toFixed(1);
+                document.getElementById("stat-agi").textContent = agi.toFixed(1);
+                document.getElementById("stat-int").textContent = int.toFixed(1);
+                document.getElementById("stat-hp").textContent = Math.round(str * 20 + 170);
+                document.getElementById("stat-mp").textContent = Math.round(int * 12 + 75);
+                document.getElementById("stat-armor").textContent = (agi / 6).toFixed(2);
+                document.getElementById("stat-dmg").textContent =
+                    Math.round(BASE_DMG_LOW + str) + "–" + Math.round(BASE_DMG_HIGH + str);
+            }
+            slider.addEventListener("input", updateLevel);
+            updateLevel();
+        })();
+
+        (function initHookDrag() {
+            const hookBox = document.getElementById("hook-box");
+            const runeBox = document.getElementById("rune-box");
+            const container = document.querySelector(".hook-container");
+            const HOOK_START_LEFT = 0, HOOK_WIDTH = 120, RUNE_OFFSET_FROM_HOOK = HOOK_WIDTH - 20;
+            let runeStartLeft = 0, dragging = false, attached = false, returning = false;
+            let startMouseX = 0, startHookLeft = 0, currentHookLeft = 0;
+
+            function computeRuneStart() {
+                runeStartLeft = container.clientWidth - runeBox.offsetWidth;
+                if (!attached && !dragging && !returning) runeBox.style.left = runeStartLeft + "px";
+            }
+            window.addEventListener("resize", computeRuneStart);
+            window.addEventListener("load", computeRuneStart);
+            if (document.readyState === "complete") computeRuneStart();
+
+            hookBox.addEventListener("mousedown", function(e) {
+                if (returning) return;
+                e.preventDefault();
+                if (attached && Math.abs(currentHookLeft - HOOK_START_LEFT) <= 1) {
+                    attached = false;
+                    runeBox.style.left = runeStartLeft + "px";
+                }
+                dragging = true;
+                startMouseX = e.clientX;
+                startHookLeft = parseFloat(hookBox.style.left) || HOOK_START_LEFT;
+                currentHookLeft = startHookLeft;
+                hookBox.style.cursor = "grabbing";
+                document.body.style.userSelect = "none";
+            });
+
+            document.addEventListener("mousemove", function(e) {
+                if (!dragging) return;
+                const dx = e.clientX - startMouseX;
+                let newLeft = startHookLeft + dx;
+                newLeft = Math.max(HOOK_START_LEFT, Math.min(container.clientWidth - HOOK_WIDTH, newLeft));
+                currentHookLeft = newLeft;
+                hookBox.style.left = newLeft + "px";
+                if (!attached) {
+                    const hr = hookBox.getBoundingClientRect();
+                    const rr = runeBox.getBoundingClientRect();
+                    if (hr.right >= rr.left && hr.left <= rr.right && hr.bottom >= rr.top && hr.top <= rr.bottom) {
+                        attached = true;
+                    }
+                }
+                if (attached) runeBox.style.left = (newLeft + RUNE_OFFSET_FROM_HOOK) + "px";
+            });
+
+            document.addEventListener("mouseup", function() {
+                if (!dragging) return;
+                dragging = false;
+                hookBox.style.cursor = "grab";
+                document.body.style.userSelect = "";
+                if (Math.abs(currentHookLeft - HOOK_START_LEFT) > 1) {
+                    flyBackToStart(attached);
+                } else if (attached) {
+                    attached = false;
+                    runeBox.style.left = runeStartLeft + "px";
+                    incrementRuneCount();
+                }
+            });
+
+            function flyBackToStart(withRune) {
+                returning = true;
+                const fromHook = currentHookLeft, toHook = HOOK_START_LEFT;
+                let fromRune = 0, toRune = 0;
+                if (withRune) {
+                    fromRune = parseFloat(runeBox.style.left) || (fromHook + RUNE_OFFSET_FROM_HOOK);
+                    toRune = toHook + RUNE_OFFSET_FROM_HOOK;
+                }
+                const duration = 450, startTime = performance.now();
+                function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+                function step(now) {
+                    let t = (now - startTime) / duration;
+                    if (t > 1) t = 1;
+                    const k = easeOutCubic(t);
+                    hookBox.style.left = (fromHook + (toHook - fromHook) * k) + "px";
+                    if (withRune) runeBox.style.left = (fromRune + (toRune - fromRune) * k) + "px";
+                    if (t < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        returning = false;
+                        hookBox.style.left = HOOK_START_LEFT + "px";
+                        if (withRune) {
+                            attached = false;
+                            if (!runeStartLeft) runeStartLeft = container.clientWidth - runeBox.offsetWidth;
+                            runeBox.style.left = runeStartLeft + "px";
+                            incrementRuneCount();
+                        }
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+        })();
+
+        function applySkin(thumbEl) {
+            var skinPath = thumbEl.getAttribute("data-skin");
+            var skinName = thumbEl.getAttribute("data-name");
+            if (!skinPath) return;
+
+            document.querySelector(".Main_image").src = skinPath;
+
+            var nameEl = document.getElementById("current-skin-name");
+            if (nameEl) nameEl.textContent = skinName || "";
+
+            document.querySelectorAll(".skin-thumb").forEach(function (t) {
+                t.classList.remove("active");
+            });
+            thumbEl.classList.add("active");
+        }
+
+        function resetSkin() {
+            document.querySelector(".Main_image").src = "images/characters/pudge.png";
+
+            var nameEl = document.getElementById("current-skin-name");
+            if (nameEl) nameEl.textContent = "";
+
+            document.querySelectorAll(".skin-thumb").forEach(function (t) {
+                t.classList.remove("active");
+            });
+            var first = document.querySelector(".skin-thumb");
+            if (first) first.classList.add("active");
+        }
+
+        function showBuild(id, btn) {
+            document.querySelectorAll(".build-tab").forEach(function(b) { b.classList.remove("active"); });
+            document.querySelectorAll(".build-item").forEach(function(item) { item.classList.remove("active"); });
+            btn.classList.add("active");
+            document.getElementById("build-" + id).classList.add("active");
+        }
+
+        function updateAuthLink() {
+            const link = document.getElementById("auth-link");
+            if (!link) return;
+            const token = localStorage.getItem("token");
+            const user = localStorage.getItem("user");
+            if (token && user) {
+                const u = JSON.parse(user);
+                link.textContent = `Привет, ${u.username}`;
+                link.classList.add("logged-in");
+                link.href = "#";
+                link.onclick = function (e) {
+                    e.preventDefault();
+                    if (confirm("Выйти из аккаунта?")) {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        location.reload();
+                    }
+                };
+            } else {
+                link.textContent = "Войти / Регистрация";
+                link.classList.remove("logged-in");
+                link.href = "auth.html";
+                link.onclick = null;
+            }
+        }
+
+        updateAuthLink();
+    </script>
+
+</body>
+</html>

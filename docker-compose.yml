@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: gcp_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gcp_user
+      POSTGRES_PASSWORD: gcp_pass
+      POSTGRES_DB: game_character_portal
+    ports:
+      - "5432:5432"
+    volumes:
+      - gcp_pgdata:/var/lib/postgresql/data
+
+volumes:
+  gcp_pgdata:

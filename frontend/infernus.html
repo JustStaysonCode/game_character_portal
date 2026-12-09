@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карточка персонажа Infernus (Deadlock)</title>
+    <link rel="stylesheet" href="css/pudge.css">
+    <link rel="stylesheet" href="css/infernus.css">
+</head>
+<body>
+
+    <button id="theme-btn" onclick="toggleTheme()">Светлая</button>
+    <a href="index.html" class="back-link">← На главную</a>
+    <a href="auth.html" class="auth-link" id="auth-link">Войти / Регистрация</a>
+
+    <h1>Infernus — Поджигатель</h1>
+    <h3>«What'll it be today?»</h3>
+
+    <div class="role-block">
+        <span class="role-tag">Керри</span>
+        <span class="role-tag">Урон по площади</span>
+        <span class="role-tag">Поджог</span>
+    </div>
+
+    <p class="difficulty">Сложность: <span class="stars">★★☆</span></p>
+
+    <!-- ===== МИНИ-ИГРА: Поджог ===== -->
+    <div class="infernus-game-zone" id="infernus-game-zone">
+        <!-- Огненный след (заполняется точками при беге) -->
+        <div id="fire-trail"></div>
+
+        <!-- Infernus -->
+        <div id="infernus-sprite" style="background-image: url('images/characters/infernus.png');"></div>
+    </div>
+
+    <p class="charge-info">Подожжено врагов: <span id="game-count">0</span></p>
+    <button id="reset-game-btn" onclick="resetGameCount()">Сбросить счётчик</button>
+
+    <hr>
+
+    <!-- ===== ОПИСАНИЕ + СПОСОБНОСТИ ===== -->
+    <div class="container_info">
+        <div class="left-column">
+            <img src="images/characters/infernus.jpg" alt="Infernus" class="Main_image">
+        </div>
+
+        <div class="info-text">
+            <p class="Text_photo">
+                Инфернус знает много способов нанесения длительного урона: он обжигает противников, прежде чем нанести смертельный удар. Скорость Инфернуса под стать его температуре, поэтому врагам не спастись от пламени.
+            </p>
+            <p class="Text_photo" style="margin-top: -10px; font-style: italic;">
+                Поджигает врагов и наблюдает за их мучениями.
+            </p>
+
+            <h2>Способности Infernus</h2>
+
+            <!-- 1 - Napalm -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/infernus/1_napalm.webp" alt="Napalm" class="ability-icon">
+                    <span class="ability-key">1</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Napalm — Напалм</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> направленная на точку</span>
+                            <span><b>ТИП УРОНА:</b> спиритический</span>
+                        </div>
+                        <p>Инфернус изрыгает зажигательную смесь, которая наносит спиритический урон, накладывает замедление и покрывает цели напалмом.</p>
+                        <div class="hook-stats">
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 25 сек</span>
+                            <span><b>ДАЛЬНОСТЬ ПРИМЕНЕНИЯ:</b> 20 м</span>
+                            <span><b>ЗАРЯДЫ:</b> 1</span>
+                            <span><b>ИНТЕРВАЛ ЗАРЯДОВ:</b> 6 сек</span>
+                            <span><b>УРОН:</b> 40 (x0.6)</span>
+                            <span><b>ЗАМЕДЛЕНИЕ ПЕРЕДВИЖЕНИЯ:</b> −28%</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ ЗАМЕДЛЕНИЯ:</b> 4 сек</span>
+                            <span><b>ПОЛУЧАЕМЫЙ УРОН:</b> +16%</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ ЭФФЕКТА:</b> 8 сек</span>
+                        </div>
+                        <div class="hook-stats">
+                            <span><b>УЛУЧШЕНИЕ 1:</b> +1 заряд</span>
+                            <span><b>УЛУЧШЕНИЕ 2:</b> Эффект «Напалма»: +20% к краже здоровья</span>
+                            <span><b>УЛУЧШЕНИЕ 5:</b> Эффект «Напалма»: +17% к получаемому урону и −33% от лечения</span>
+                        </div>
+                        <p class="quote">«Сначала — топливо. Потом — искра.»</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2 - Flame Dash -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/infernus/2_flame_dash.webp" alt="Flame Dash" class="ability-icon">
+                    <span class="ability-key">2</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Flame Dash — Пламенный рывок</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> направленная</span>
+                            <span><b>ТИП УРОНА:</b> спиритический</span>
+                        </div>
+                        <p>Инфернус мчится вперёд, получая slow resistance и оставляя за собой пламенный след, который наносит постепенный спиритический урон.</p>
+                        <p>Удерживайте [W], когда умение активно, чтобы ускориться.</p>
+                        <div class="hook-stats">
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 38 сек</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ:</b> 3.0 сек</span>
+                            <span><b>СКОРОСТЬ БЕГА:</b> 12 м/с</span>
+                            <span><b>МАКС. СКОРОСТЬ БЕГА:</b> 20 м/с</span>
+                            <span><b>УРОН В СЕКУНДУ:</b> 30 (x0.7)</span>
+                            <span><b>ВРЕМЯ СУЩЕСТВОВАНИЯ СЛЕДА:</b> 4 сек</span>
+                            <span><b>ШИРИНА СЛЕДА:</b> 4.5 м</span>
+                            <span><b>СОПРОТИВЛЯЕМОСТЬ ЗАМЕДЛЕНИЮ:</b> 50%</span>
+                        </div>
+                        <div class="hook-stats">
+                            <span><b>УЛУЧШЕНИЕ 1:</b> −12 перезарядка</span>
+                            <span><b>УЛУЧШЕНИЕ 2:</b> +1.0 сек к длительности и +20.0 ед. к урону в секунду</span>
+                            <span><b>УЛУЧШЕНИЕ 5:</b> Умение получает 2 заряда с интервалом между применениями 14 сек</span>
+                        </div>
+                        <p class="quote">«Огонь бежит быстрее, чем ты.»</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 - Afterburn -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/infernus/3_afterburn.webp" alt="Afterburn" class="ability-icon">
+                    <span class="ability-key">3</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Afterburn — Тление</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> пассивная</span>
+                            <span><b>ТИП УРОНА:</b> спиритический</span>
+                        </div>
+                        <p>Попадания из оружия накладывают накапливаемый эффект тления, наносящий постепенный спиритический урон.</p>
+                        <p>Применение умений восстанавливает базовую длительность тления, а попадания из оружия её увеличивают.</p>
+                        <div class="hook-stats">
+                            <span><b>ИНТЕРВАЛ ЗАРЯДОВ:</b> −1.0 сек</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ ДЕЙСТВИЯ ЭФФЕКТА:</b> 17 сек</span>
+                            <span><b>УРОН В СЕКУНДУ:</b> 14 (x0.7)</span>
+                            <span><b>БАЗОВАЯ ДЛИТЕЛЬНОСТЬ ТЛЕНИЯ:</b> 3 сек</span>
+                            <span><b>МАКС. ДЛИТЕЛЬНОСТЬ ТЛЕНИЯ:</b> 3 сек</span>
+                            <span><b>НАКОПЛЕНИЕ ЗА ПУЛЮ:</b> 8.1%</span>
+                            <span><b>НАКОПЛЕНИЕ ЗА ПОПАДАНИЕ В ГОЛОВУ:</b> 15.4%</span>
+                            <span><b>ПРОДЛЕНИЕ ЗА ПУЛЮ:</b> +0.5 сек</span>
+                            <span><b>ПРОДЛЕНИЕ ЗА ПОПАДАНИЕ В ГОЛОВУ:</b> +1.0 сек</span>
+                        </div>
+                        <div class="hook-stats">
+                            <span><b>УЛУЧШЕНИЕ 1:</b> +16 урон в секунду</span>
+                            <span><b>УЛУЧШЕНИЕ 2:</b> Эффект тления: −35% к спиритическому урону</span>
+                            <span><b>УЛУЧШЕНИЕ 5:</b> +3.0 сек к макс. длительности тления</span>
+                        </div>
+                        <p class="quote">«Горит долго. Больно — всегда.»</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 - Concussive Combustion (ульт) -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/infernus/4_concussive_combustion.webp" alt="Concussive Combustion" class="ability-icon">
+                    <span class="ability-key ultimate">4</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Concussive Combustion — Сотрясающий взрыв</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> ненаправленная</span>
+                            <span><b>ТИП УРОНА:</b> спиритический</span>
+                            <span><b>НЕЛЬЗЯ ПРЕРВАТЬ:</b> да</span>
+                        </div>
+                        <p>Инфернус становится живой бомбой, которая взрывается после задержки, нанося всем врагам поблизости спиритический урон и накладывая на них оглушение.</p>
+                        <p>Данное умение нельзя прервать.</p>
+                        <div class="hook-stats">
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 190 сек</span>
+                            <span><b>ЗАДЕРЖКА ДО ВЗРЫВА:</b> 3.25 сек</span>
+                            <span><b>УРОН:</b> 125 (x1)</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ ОГЛУШЕНИЯ:</b> 1.25 сек</span>
+                            <span><b>РАДИУС:</b> 12 м</span>
+                        </div>
+                        <div class="hook-stats">
+                            <span><b>УЛУЧШЕНИЕ 1:</b> +100 урон</span>
+                            <span><b>УЛУЧШЕНИЕ 2:</b> −65.0 сек от перезарядки и +100.0% к краже здоровья при взрыве</span>
+                            <span><b>УЛУЧШЕНИЕ 5:</b> +0.9 сек к длительности оглушения и +10 м к радиусу</span>
+                        </div>
+                        <p class="quote">«Всё, что горит, — взрывается.»</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ХАРАКТЕРИСТИКИ ===== -->
+    <h2>Характеристики :</h2>
+
+    <div class="stats-bars">
+        <div class="stat-row">
+            <span class="stat-label">Урон</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="90%"></div></div>
+            <span class="stat-num">5 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Мобильность</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="60%"></div></div>
+            <span class="stat-num">3 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Контроль</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="70%"></div></div>
+            <span class="stat-num">3 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Живучесть</span>
+            <div class="stat-bar"><div class="stat-fill low" data-width="50%"></div></div>
+            <span class="stat-num">2 / 5</span>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== НАГРАДЫ ЗА ДАР ===== -->
+    <h2>Награды за дар</h2>
+
+    <div class="level-slider-block">
+        <label for="gift-slider" class="level-label">Уровень дара: <span id="gift-value">0</span></label>
+        <input type="range" id="gift-slider" min="0" max="32" value="0" step="1">
+
+        <div class="level-stats">
+            <div class="level-stat-row"><span class="level-stat-name">Урон пуль</span><span class="level-stat-val" id="gift-bullet-dmg">+0.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Здоровье</span><span class="level-stat-val" id="gift-hp">+0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Урон в ближнем бою</span><span class="level-stat-val" id="gift-melee-dmg">+0.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Спирит. мощь</span><span class="level-stat-val" id="gift-spirit">+0.0</span></div>
+        </div>
+    </div>
+
+    <p class="gift-hint">
+        Умения разблокируются на 0-м, 1-м, 4-м и 6-м дарах. Награды достигают максимума на 32-м даре.
+    </p>
+
+    <hr>
+
+    <!-- ===== ПЛЮСЫ И МИНУСЫ ===== -->
+    <h2>Плюсы и минусы</h2>
+
+    <div class="pros-cons">
+        <div class="pros">
+            <h3>Плюсы героя</h3>
+            <ul>
+                <li><b>Огромный периодический урон (DoT):</b> пассивное умение Afterburn поджигает врагов при попаданиях, а любые атаки и способности обновляют таймер горения, позволяя расплавлять даже плотных танков.</li>
+                <li><b>Высокая мобильность и давление по карте:</b> способность Flame Dash даёт огромный прирост к скорости с сопротивлением замедлениям, позволяя быстро смещаться между линиями, догонять цели или уходить из-под фокуса.</li>
+                <li><b>Быстрый фарм и сплит-пуш:</b> огненный след и горение позволяют за секунды зачищать пачки крипов и нейтральные лагеря в лесу, быстро набирая преимущество по душам.</li>
+                <li><b>Сильный сустейн:</b> за счёт постоянного спиритического урона по области Инфернус отлично реализует предметы на спиритический вампиризм (Spirit Lifesteal / Leech), восстанавливая здоровье прямо посреди драки.</li>
+                <li><b>Ультимейт для контроля толпы:</b> Concussive Combustion оглушает всех врагов в радиусе взрыва, что помогает перевернуть командный бой или надёжно зафиксировать цель.</li>
+            </ul>
+        </div>
+        <div class="cons">
+            <h3>Минусы героя</h3>
+            <ul>
+                <li><b>Ограниченная дистанция боя:</b> у Инфернуса нет дальнобойных умений — для нанесения основного урона ему нужно сближаться с противником, рискуя попасть под вражеский контроль.</li>
+                <li><b>Зависимость от предметов:</b> на ранних минутах герой уязвим и наносит скромный урон, поэтому ему критически важно нафармить ключевые слоты на длительность эффектов, боезапас и вампиризм.</li>
+                <li><b>Уязвимость к снятию эффектов и антихилу:</b> его эффективность заметно падает, если враги покупают предметы для снятия дебаффов (Debuff Remover) или снижения лечения (Healbane, Decay, Toxic Bullets).</li>
+                <li><b>Низкая базовая живучесть и отсутствие вертикальности:</b> без купленных защитных предметов Инфернус быстро погибает от взрывного урона, а его рывок работает только по горизонтали.</li>
+                <li><b>Требовательность к стрельбе:</b> чтобы быстро накладывать заряды Afterburn (особенно через попадания в голову), нужна стабильная точность аима.</li>
+            </ul>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ЧАСТЫЕ СБОРКИ ===== -->
+    <h2>Частые сборки</h2>
+
+    <div class="builds-section">
+        <button class="build-tab active" onclick="showBuild('pos1', this)">Сборка 1</button>
+        <button class="build-tab" onclick="showBuild('pos2', this)">Сборка 2</button>
+        <button class="build-tab" onclick="showBuild('pos3', this)">Сборка 3</button>
+        <button class="build-tab" onclick="showBuild('pos4', this)">Сборка 4</button>
+
+        <div class="build-item active" id="build-pos1">
+            <img src="images/builds/infernus/pos1.png" alt="Сборка 1">
+        </div>
+        <div class="build-item" id="build-pos2">
+            <img src="images/builds/infernus/pos2.png" alt="Сборка 2">
+        </div>
+        <div class="build-item" id="build-pos3">
+            <img src="images/builds/infernus/pos3.png" alt="Сборка 3">
+        </div>
+        <div class="build-item" id="build-pos4">
+            <img src="images/builds/infernus/pos4.png" alt="Сборка 4">
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ФОРМА РЕДАКТИРОВАНИЯ РЕПЛИК ===== -->
+    <form id="form" style="display: none;" onsubmit="save(event)">
+        <h3>Редактирование реплики</h3>
+        <label>Действие:</label>
+        <input type="text" id="inpTitle" required maxlength="60" />
+        <label>Текст:</label>
+        <textarea id="inpText" required maxlength="500"></textarea>
+        <br /><br />
+        <button type="submit">Сохранить</button>
+        <button type="button" onclick="closeForm()">Отмена</button>
+        <input type="hidden" id="editId" />
+    </form>
+
+    <!-- ===== РЕПЛИКИ ===== -->
+    <div class="phrases-section">
+        <h2>Любимые реплики Infernus</h2>
+
+        <div class="phrases">
+            <div class="phrase">
+                <h3 id="title1">Выбор и отмена героя</h3>
+                <p id="text1">«What'll it be today?» / «Believe me, I've seen some things.» / «They don't need a bouncer when I'm tending bar!» / «Let's go complete a ritual.»</p>
+                <button onclick="edit(1)">Изменить</button>
+            </div>
+            <div class="phrase">
+                <h3 id="title2">Способности (Napalm)</h3>
+                <p id="text2">«Someone order a cocktail?!» / «Light 'em up!» / «Settin' the spark!»</p>
+                <button onclick="edit(2)">Изменить</button>
+            </div>
+            <div class="phrase">
+                <h3 id="title3">Убийства и серии</h3>
+                <p id="text3">«Sorry, pal.» / «There's a reason they don't need a bouncer when I'm tendin' bar.» / «Anyone else wanna play with fire?»</p>
+                <button onclick="edit(3)">Изменить</button>
+            </div>
+        </div>
+
+        <div class="phrases-actions">
+            <button id="reset-btn" onclick="resetPhrases()">Сбросить реплики</button>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Game Character Portal · Учебный проект · FastAPI + PostgreSQL · 2026</p>
+    </footer>
+
+      <script>
+        // ===== Зоны фона (как у Pudge) =====
+        document.addEventListener("mousemove", function(e) {
+            let y = e.clientY, h = window.innerHeight;
+            document.body.classList.remove("zone-1", "zone-2", "zone-3");
+            if (y < h / 3) document.body.classList.add("zone-1");
+            else if (y < h * 2 / 3) document.body.classList.add("zone-2");
+            else document.body.classList.add("zone-3");
+        });
+
+        // ===== Тема =====
+        function toggleTheme() {
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (body.classList.contains("light")) {
+                body.classList.remove("light");
+                btn.innerHTML = "Светлая";
+                localStorage.setItem("theme", "dark");
+            } else {
+                body.classList.add("light");
+                btn.innerHTML = "Тёмная";
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        (function applySavedTheme() {
+            var theme = localStorage.getItem("theme");
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (theme === "light") {
+                body.classList.add("light");
+                if (btn) btn.innerHTML = "Тёмная";
+            }
+        })();
+
+        // ===== МИНИ-ИГРА: Поджог =====
+        const gameZone = document.getElementById("infernus-game-zone");
+        const infernusSprite = document.getElementById("infernus-sprite");
+        const fireTrail = document.getElementById("fire-trail");
+        const gameCountEl = document.getElementById("game-count");
+
+        const INFERNUS_START = 20;
+        const INFERNUS_WIDTH = 80;
+        const INFERNUS_SPEED = 4.5;
+
+        let infernusX = INFERNUS_START;
+        let charging = false;
+        let enemies = [];
+        let gameCount = 0;
+
+        infernusSprite.style.left = INFERNUS_START + "px";
+
+        const ENEMY_IMAGES = [
+            "images/characters/danny.png",
+            "images/characters/mina.png",
+            "images/characters/apollo.png",
+            "images/characters/seven.webp",
+            "images/characters/RatKing.webp",
+            "images/characters/lash.webp",
+        ];
+
+        // Пул врагов: перемешиваем, берём по порядку, чтобы не было повторов
+        let enemyPool = [];
+        let lastEnemyImage = null;
+
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function refillPool() {
+            enemyPool = shuffle(ENEMY_IMAGES);
+            // если первый из нового пула совпал с последним из прошлого — меняем
+            if (enemyPool.length > 1 && enemyPool[0] === lastEnemyImage) {
+                const tmp = enemyPool[0];
+                enemyPool[0] = enemyPool[1];
+                enemyPool[1] = tmp;
+            }
+        }
+
+        function getRandomEnemyImage() {
+            if (ENEMY_IMAGES.length === 0) return null;
+            if (enemyPool.length === 0) refillPool();
+            const img = enemyPool.shift();
+            lastEnemyImage = img;
+            return img;
+        }
+
+        function spawnEnemy() {
+            const enemyEl = document.createElement("div");
+            enemyEl.className = "enemy";
+
+            const imgPath = getRandomEnemyImage();
+            if (imgPath) {
+                enemyEl.style.backgroundImage = `url('${imgPath}')`;
+            }
+
+            const startX = gameZone.clientWidth;
+            enemyEl.style.left = startX + "px";
+            gameZone.appendChild(enemyEl);
+            enemies.push({ el: enemyEl, x: startX, speed: 1.4, burning: false, dead: false });
+        }
+
+        function addFireDot() {
+            const dot = document.createElement("div");
+            dot.className = "fire-dot";
+            dot.style.left = (infernusX + INFERNUS_WIDTH / 2) + "px";
+            fireTrail.appendChild(dot);
+
+            setTimeout(function () {
+                dot.remove();
+            }, 900);
+        }
+
+        function showBurnLabel(x) {
+            const label = document.createElement("div");
+            label.className = "burn-label";
+            label.textContent = "Горит!";
+            label.style.left = x + "px";
+            label.style.bottom = "95px";
+            gameZone.appendChild(label);
+
+            setTimeout(function () {
+                label.remove();
+            }, 1000);
+        }
+
+        function gameLoop() {
+            const zoneWidth = gameZone.clientWidth;
+
+            if (charging) {
+                infernusX += INFERNUS_SPEED;
+                if (infernusX + INFERNUS_WIDTH > zoneWidth - 10) {
+                    infernusX = zoneWidth - INFERNUS_WIDTH - 10;
+                }
+                addFireDot();
+            } else {
+                infernusX -= INFERNUS_SPEED * 0.7;
+                if (infernusX < INFERNUS_START) infernusX = INFERNUS_START;
+            }
+            infernusSprite.style.left = infernusX + "px";
+
+            const infernusRight = infernusX + INFERNUS_WIDTH;
+
+            enemies.forEach(function (e) {
+                if (e.dead) return;
+
+                // ВСЕГДА двигаем врага (даже если горит)
+                e.x -= e.speed;
+                e.el.style.left = e.x + "px";
+
+                const enemyRight = e.x + 60;
+
+                // Враг дошёл до стоящего Infernus — удаляем
+                if (!charging && e.x < infernusX + INFERNUS_WIDTH / 2) {
+                    e.el.remove();
+                    e.dead = true;
+                    return;
+                }
+
+                // Столкновение с бегущим Infernus — поджигаем ОДИН раз
+                const collision = infernusRight > e.x && infernusX < enemyRight;
+                if (charging && collision && !e.burning) {
+                    e.burning = true;
+                    e.el.classList.add("burning");
+                    showBurnLabel(e.x + 30);
+                    gameCount++;
+                    gameCountEl.textContent = gameCount;
+                }
+
+                // Ушёл за левый край — удаляем
+                if (e.x < -80) {
+                    e.el.remove();
+                    e.dead = true;
+                }
+            });
+
+            enemies = enemies.filter(function (e) { return !e.dead; });
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ===== Управление: зажатие поля =====
+        function startCharge() { charging = true; }
+        function stopCharge()  { charging = false; }
+
+        gameZone.addEventListener("mousedown", startCharge);
+        gameZone.addEventListener("mouseup", stopCharge);
+        gameZone.addEventListener("mouseleave", stopCharge);
+
+        gameZone.addEventListener("touchstart", function (e) { e.preventDefault(); startCharge(); }, { passive: false });
+        gameZone.addEventListener("touchend", stopCharge);
+
+        // ===== Старт =====
+        spawnEnemy();
+        requestAnimationFrame(gameLoop);
+
+        setInterval(function () {
+            if (enemies.length < 5) spawnEnemy();
+        }, 1400);
+
+        function resetGameCount() {
+            gameCount = 0;
+            gameCountEl.textContent = 0;
+            enemies.forEach(function (e) { e.el.remove(); });
+            enemies = [];
+            spawnEnemy();
+        }
+
+        // ===== РЕПЛИКИ =====
+        function edit(num) {
+            document.getElementById("form").style.display = "block";
+            document.getElementById("editId").value = num;
+            document.getElementById("inpTitle").value = document.getElementById("title" + num).textContent;
+            document.getElementById("inpText").value = document.getElementById("text" + num).textContent;
+            document.getElementById("form").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function save(event) {
+            event.preventDefault();
+            let num = document.getElementById("editId").value;
+            let title = document.getElementById("inpTitle").value.trim();
+            let text = document.getElementById("inpText").value.trim();
+            if (!title || !text) {
+                alert("Заполните оба поля!");
+                return;
+            }
+            document.getElementById("title" + num).textContent = title;
+            document.getElementById("text" + num).textContent = text;
+            closeForm();
+        }
+
+        function closeForm() {
+            document.getElementById("form").style.display = "none";
+            document.getElementById("inpTitle").value = "";
+            document.getElementById("inpText").value = "";
+            document.getElementById("editId").value = "";
+        }
+
+        function resetPhrases() {
+            const defaults = {
+                1: { title: "Выбор и отмена героя", text: "«What'll it be today?» / «Believe me, I've seen some things.» / «They don't need a bouncer when I'm tending bar!» / «Let's go complete a ritual.»" },
+                2: { title: "Способности (Napalm)", text: "«Someone order a cocktail?!» / «Light 'em up!» / «Settin' the spark!»" },
+                3: { title: "Убийства и серии",     text: "«Sorry, pal.» / «There's a reason they don't need a bouncer when I'm tendin' bar.» / «Anyone else wanna play with fire?»" }
+            };
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById("title" + i).textContent = defaults[i].title;
+                document.getElementById("text" + i).textContent  = defaults[i].text;
+            }
+            closeForm();
+            alert("Реплики сброшены к исходным!");
+        }
+
+        // ===== ПОКАЗ СБОРОК =====
+        function showBuild(id, btn) {
+            document.querySelectorAll(".build-tab").forEach(function (b) { b.classList.remove("active"); });
+            document.querySelectorAll(".build-item").forEach(function (item) { item.classList.remove("active"); });
+            btn.classList.add("active");
+            document.getElementById("build-" + id).classList.add("active");
+        }
+
+        // ===== СПОЙЛЕРЫ СПОСОБНОСТЕЙ =====
+        document.querySelectorAll(".spoiler-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                let desc = btn.nextElementSibling;
+                desc.classList.toggle("open");
+                btn.classList.toggle("open");
+            });
+        });
+
+        // ===== АНИМАЦИЯ ПОЛОСОК =====
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                document.querySelectorAll(".stat-fill").forEach(function (fill) {
+                    fill.style.width = fill.dataset.width;
+                });
+            }, 100);
+        });
+
+        // ===== Кнопка «Войти» =====
+        function updateAuthLink() {
+            const link = document.getElementById("auth-link");
+            if (!link) return;
+
+            const token = localStorage.getItem("token");
+            const user = localStorage.getItem("user");
+
+            if (token && user) {
+                const u = JSON.parse(user);
+                link.textContent = `Привет, ${u.username}`;
+                link.classList.add("logged-in");
+                link.href = "#";
+                link.onclick = function (e) {
+                    e.preventDefault();
+                    if (confirm("Выйти из аккаунта?")) {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        location.reload();
+                    }
+                };
+            } else {
+                link.textContent = "Войти / Регистрация";
+                link.classList.remove("logged-in");
+                link.href = "auth.html";
+                link.onclick = null;
+            }
+        }
+
+        updateAuthLink();
+
+        // ===== СЛАЙДЕР «НАГРАДЫ ЗА ДАР» =====
+        (function initGiftSlider() {
+            const slider = document.getElementById("gift-slider");
+            if (!slider) return;
+
+            function updateGift() {
+                const gift = parseInt(slider.value, 10);
+
+                const bulletDmg = 0.088 * gift;
+                const hp        = 39 * gift;
+                const meleeDmg  = 1.58 * gift;
+                const spirit    = 1.1 * gift;
+
+                document.getElementById("gift-value").textContent = gift;
+                document.getElementById("gift-bullet-dmg").textContent = "+" + bulletDmg.toFixed(1);
+                document.getElementById("gift-hp").textContent = "+" + Math.round(hp);
+                document.getElementById("gift-melee-dmg").textContent = "+" + meleeDmg.toFixed(1);
+                document.getElementById("gift-spirit").textContent = "+" + spirit.toFixed(1);
+            }
+
+            slider.addEventListener("input", updateGift);
+            updateGift();
+        })();
+    </script>
+
+<script src="js/character-nav.js"></script>
+
+</body>
+</html>

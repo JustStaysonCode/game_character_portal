@@ -1,0 +1,838 @@
+/* ============================================================
+   mirana.css — специфика страницы Mirana (лунная палитра)
+   База — из pudge.css. Здесь: бирюзово-хвойная палитра + стрела.
+   ============================================================ */
+
+/* ===== Мини-игра: Священная стрела ===== */
+.arrow-zone {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 200px;
+    margin: 20px auto;
+    border-radius: 12px;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* Стрела — стартует слева, летит вправо в героя */
+#arrow-projectile {
+    position: absolute;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 90px;
+    height: 24px;
+    object-fit: contain;
+    cursor: pointer;
+    z-index: 2;
+    transition: left 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s;
+    filter: drop-shadow(0 0 6px rgba(159, 217, 208, 0.6));
+}
+
+#arrow-projectile:hover {
+    filter: drop-shadow(0 0 12px rgba(159, 217, 208, 0.9));
+}
+
+#arrow-projectile.flying {
+    cursor: default;
+    pointer-events: none;
+}
+
+#arrow-projectile.hidden {
+    opacity: 0;
+}
+
+/* Герой — справа */
+#mirana-sprite {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100px;
+    height: 100px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 1;
+    transition: transform 0.15s;
+}
+
+#mirana-sprite.hit {
+    animation: miranaHit 0.35s ease;
+}
+
+@keyframes miranaHit {
+    0%   { transform: translateY(-50%) scale(1); }
+    40%  { transform: translateY(-50%) scale(1.12); filter: brightness(1.5); }
+    100% { transform: translateY(-50%) scale(1); }
+}
+
+/* Вспышка при попадании */
+#arrow-hit-flash {
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%) scale(0);
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(159, 217, 208, 0.9) 0%, rgba(159, 217, 208, 0) 70%);
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+}
+
+#arrow-hit-flash.show {
+    animation: arrowFlash 0.4s ease-out;
+}
+
+@keyframes arrowFlash {
+    0%   { transform: translateY(-50%) scale(0.2); opacity: 1; }
+    100% { transform: translateY(-50%) scale(1.4); opacity: 0; }
+}
+
+/* ===== Эффект оглушения над врагом ===== */
+.stun-stars {
+    position: absolute;
+    right: 40px;
+    top: calc(50% - 75px);
+    width: 100px;
+    height: 40px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.stun-stars.show {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.stun-star {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    font-size: 22px;
+    color: #ffe066;
+    text-shadow: 0 0 8px rgba(255, 224, 102, 0.9), 0 0 14px rgba(255, 180, 40, 0.6);
+    animation: stunOrbit 1s linear infinite;
+    transform-origin: 0 20px;
+}
+
+.stun-star:nth-child(1) { animation-delay: 0s; }
+.stun-star:nth-child(2) { animation-delay: -0.33s; }
+.stun-star:nth-child(3) { animation-delay: -0.66s; }
+
+@keyframes stunOrbit {
+    0%   { transform: rotate(0deg)   translateX(28px) rotate(0deg)   scale(0.7); opacity: 0.5; }
+    50%  { transform: rotate(180deg) translateX(28px) rotate(-180deg) scale(1);   opacity: 1; }
+    100% { transform: rotate(360deg) translateX(28px) rotate(-360deg) scale(0.7); opacity: 0.5; }
+}
+
+body.light .stun-star {
+    color: #d4a017;
+    text-shadow: 0 0 8px rgba(212, 160, 23, 0.8), 0 0 12px rgba(180, 120, 0, 0.5);
+}
+
+.charge-info {
+    text-align: center;
+    margin: 16px 0;
+    font-size: 1.2em;
+    color: #b8c8c8;
+    font-weight: bold;
+}
+
+body.light .charge-info {
+    color: #4a6a60;
+}
+
+#arrow-count {
+    color: #9fd9d0;
+    font-size: 1.4em;
+}
+
+body.light #arrow-count {
+    color: #2a6a60;
+}
+
+#reset-arrow-btn {
+    display: block;
+    margin: 0 auto 20px;
+    background: #16242a;
+    color: #e8eef0;
+    border: 2px solid #9fd9d0;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    transition: background .2s;
+}
+
+#reset-arrow-btn:hover {
+    background: #9fd9d0;
+    color: #0f1a1f;
+}
+
+/* ============================================================
+   ПАЛИТРА MIRANA — «Ночная охота»
+   ============================================================ */
+body {
+    background-color: #0f1a1f !important;
+    color: #e8eef0 !important;
+}
+
+body.zone-1 { background-color: #0f1a1f !important; }
+body.zone-2 { background-color: #16242a !important; }
+body.zone-3 { background-color: #080f12 !important; }
+
+h1 { color: #9fd9d0 !important; }
+h3 { color: #b8c8c8 !important; }
+
+#theme-btn {
+    background: #16242a !important;
+    color: #e8eef0 !important;
+    border-color: #9fd9d0 !important;
+}
+body.light #theme-btn {
+    background: #eef4f2 !important;
+    color: #1a2a2a !important;
+    border-color: #4a8a80 !important;
+}
+
+a.back-link {
+    color: #9fd9d0 !important;
+    background: rgba(15, 26, 31, 0.7) !important;
+}
+a.back-link:hover {
+    background: #9fd9d0 !important;
+    color: #0f1a1f !important;
+}
+body.light a.back-link {
+    color: #2a6a60 !important;
+    background: rgba(238, 244, 242, 0.9) !important;
+}
+
+a.auth-link {
+    color: #9fd9d0 !important;
+    border-color: #9fd9d0 !important;
+    background: rgba(15, 26, 31, 0.7) !important;
+}
+a.auth-link:hover {
+    background: #9fd9d0 !important;
+    color: #0f1a1f !important;
+}
+a.auth-link.logged-in {
+    color: #e8eef0 !important;
+    border-color: transparent !important;
+    background: transparent !important;
+}
+a.auth-link.logged-in:hover {
+    color: #e8eef0 !important;
+    text-decoration: underline;
+}
+body.light a.auth-link {
+    color: #2a6a60 !important;
+    background: rgba(238, 244, 242, 0.9) !important;
+}
+body.light a.auth-link.logged-in {
+    color: #1a2a2a !important;
+    background: transparent !important;
+}
+
+.role-tag {
+    background: rgba(159, 217, 208, 0.2) !important;
+    border-color: #9fd9d0 !important;
+    color: #e8eef0 !important;
+}
+body.light .role-tag {
+    background: rgba(159, 217, 208, 0.25) !important;
+    color: #1a2a2a !important;
+}
+
+.difficulty { color: #b8c8c8 !important; }
+
+hr {
+    background: linear-gradient(to right, #9fd9d0, #4a8a80, #9fd9d0) !important;
+}
+
+.Text_photo {
+    background: rgba(22, 36, 42, 0.6) !important;
+    border-left-color: #9fd9d0 !important;
+    color: #e8eef0 !important;
+}
+body.light .Text_photo {
+    background: rgba(255, 255, 255, 0.7) !important;
+    border-left-color: #4a8a80 !important;
+    color: #1a2a2a !important;
+}
+
+.Name { color: #9fd9d0 !important; }
+body.light .Name { color: #2a6a60 !important; }
+
+.ability { border-left: 3px solid #9fd9d0 !important; }
+
+.ability-key {
+    background: #0f1a1f !important;
+    color: #e8eef0 !important;
+    border-color: #4a8a80 !important;
+}
+.ability-key.ultimate {
+    background: #16242a !important;
+    color: #e8d48a !important;
+    border-color: #e8d48a !important;
+}
+body.light .ability-key {
+    background: #eef4f2 !important;
+    color: #1a2a2a !important;
+}
+
+.hook-stats {
+    background: rgba(159, 217, 208, 0.15) !important;
+    border-left-color: #9fd9d0 !important;
+}
+.hook-stats b { color: #9fd9d0 !important; }
+body.light .hook-stats { background: rgba(74, 138, 128, 0.1) !important; }
+body.light .hook-stats b { color: #2a6a60 !important; }
+
+.quote {
+    color: #b8c8c8 !important;
+    border-left-color: #b8c8c8 !important;
+}
+
+.spoiler-btn:hover { border-left-color: #4a8a80 !important; }
+.spoiler-btn.open { border-left-color: #9fd9d0 !important; }
+
+.stats-bars {
+    background: rgba(22, 36, 42, 0.7) !important;
+    border-color: #9fd9d0 !important;
+}
+body.light .stats-bars { background: rgba(255, 255, 255, 0.7) !important; }
+
+.stat-label { color: #e8eef0 !important; }
+body.light .stat-label { color: #1a2a2a !important; }
+
+.stat-bar {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border-color: rgba(159, 217, 208, 0.4) !important;
+}
+body.light .stat-bar { background: rgba(0, 0, 0, 0.1) !important; }
+
+.stat-fill {
+    background: linear-gradient(to right, #9fd9d0, #b8e0d8) !important;
+}
+.stat-fill.low {
+    background: linear-gradient(to right, #d4d9dc, #e8eef0) !important;
+}
+
+.stat-num { color: #b8c8c8 !important; }
+
+.phrases-section h2 { color: #9fd9d0 !important; }
+
+.phrase {
+    background: #16242a !important;
+    border-left-color: #9fd9d0 !important;
+}
+.phrase h3 { color: #9fd9d0 !important; }
+.phrase p { color: #e8eef0 !important; }
+body.light .phrase { background: rgba(255, 255, 255, 0.8) !important; }
+body.light .phrase h3 { color: #2a6a60 !important; }
+body.light .phrase p { color: #1a2a2a !important; }
+
+/* ===== Сборки ===== */
+.build-tab {
+    background: #16242a !important;
+    color: #e8eef0 !important;
+    border-color: #9fd9d0 !important;
+}
+.build-tab:hover { background: #9fd9d0 !important; color: #0f1a1f !important; }
+.build-tab.active {
+    background: #9fd9d0 !important;
+    border-color: #b8e0d8 !important;
+    color: #0f1a1f !important;
+}
+.build-item img { border-color: #9fd9d0 !important; }
+
+body.light .build-tab {
+    background: #eef4f2 !important;
+    color: #1a2a2a !important;
+    border-color: #4a8a80 !important;
+}
+
+/* ===== Форма редактирования реплик ===== */
+#form {
+    background: #16242a !important;
+    border-color: #9fd9d0 !important;
+}
+#form h3 { color: #9fd9d0 !important; }
+#form label { color: #b8c8c8 !important; }
+#form input[type="text"],
+#form textarea {
+    background: #0f1a1f !important;
+    border-color: #9fd9d0 !important;
+    color: #e8eef0 !important;
+}
+body.light #form { background: #eef4f2 !important; }
+body.light #form input[type="text"],
+body.light #form textarea {
+    background: #fff !important;
+    color: #1a2a2a !important;
+}
+
+#reset-btn {
+    background: #16242a !important;
+    border-color: #9fd9d0 !important;
+    color: #e8eef0 !important;
+}
+#reset-btn:hover {
+    background: #9fd9d0 !important;
+    color: #0f1a1f !important;
+}
+
+/* ===== ГАЛЕРЕЯ СКИНОВ MIRANA ===== */
+.skin-name-wrapper {
+    text-align: center;
+    width: 100%;
+}
+
+.current-skin-name {
+    display: none;
+    width: auto;
+    max-width: 100%;
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #9fd9d0;
+    margin: 0 auto 12px;
+    padding: 6px 16px;
+    background: rgba(22, 36, 42, 0.6);
+    border-radius: 8px;
+    border-left: 4px solid #9fd9d0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color .2s;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.current-skin-name:not(:empty) {
+    display: inline-block;
+}
+
+body.light .current-skin-name {
+    color: #2a6a60;
+    background: rgba(238, 244, 242, 0.8);
+    border-left-color: #4a8a80;
+}
+
+.skin-picker {
+    margin-top: 20px;
+    padding: 12px;
+    background: rgba(22, 36, 42, 0.6);
+    border-left: 5px solid #4a8a80;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+body.light .skin-picker {
+    background: rgba(255, 255, 255, 0.7);
+    border-left-color: #4a8a80;
+}
+
+.skin-label {
+    color: #b8c8c8;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0 0 4px;
+}
+
+body.light .skin-label {
+    color: #4a6a60;
+}
+
+.skin-thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.skin-thumb {
+    width: 60px;
+    height: 60px;
+    flex: 0 0 auto;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: border-color .2s, transform .2s;
+    background: #0f1a1f;
+    box-sizing: border-box;
+}
+
+body.light .skin-thumb {
+    background: #eef4f2;
+}
+
+.skin-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.skin-thumb:hover {
+    transform: scale(1.08);
+    border-color: #4a8a80;
+}
+
+.skin-thumb.active {
+    border-color: #9fd9d0;
+    box-shadow: 0 0 10px rgba(159, 217, 208, 0.5);
+}
+
+body.light .skin-thumb.active {
+    border-color: #4a8a80;
+    box-shadow: 0 0 10px rgba(74, 138, 128, 0.4);
+}
+
+#reset-skin-btn {
+    align-self: flex-start;
+    background: #16242a;
+    color: #e8eef0;
+    border: 2px solid #4a8a80;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+#reset-skin-btn:hover {
+    background: #4a8a80;
+    color: #0f1a1f;
+}
+
+body.light #reset-skin-btn {
+    background: #eef4f2;
+    color: #1a2a2a;
+    border-color: #4a8a80;
+}
+
+body.light #reset-skin-btn:hover {
+    background: #4a8a80;
+    color: white;
+}
+
+/* ===== Бонусы (Shard, Scepter, Talents) ===== */
+.bonus-icons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.shard-block, .scepter-block, .talent-block {
+    position: relative;
+    display: inline-block;
+}
+
+.shard-icon, .scepter-icon, .talent-icon {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.shard-icon { box-shadow: 0 0 20px rgba(100, 200, 255, 0.6); }
+.scepter-icon { box-shadow: 0 0 20px rgba(255, 215, 0, 0.7); }
+.talent-icon { box-shadow: 0 0 20px rgba(150, 100, 255, 0.6); }
+
+.shard-icon:hover, .scepter-icon:hover, .talent-icon:hover {
+    transform: scale(1.1);
+}
+
+#shard-tooltip, #scepter-tooltip {
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    padding: 15px;
+    background: #16242a;
+    color: #e8eef0;
+    border-radius: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+    display: none;
+    z-index: 50;
+}
+
+#shard-tooltip { border: 2px solid #9fd9d0; }
+#scepter-tooltip { border: 2px solid #e8d48a; }
+
+body.light #shard-tooltip,
+body.light #scepter-tooltip {
+    background: #eef4f2;
+    color: #1a2a2a;
+    border-color: #4a8a80;
+}
+
+#talent-tooltip {
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px;
+    background: #16242a;
+    border: 2px solid #9fd9d0;
+    border-radius: 12px;
+    display: none;
+    z-index: 50;
+}
+
+#talent-tooltip img {
+    display: block;
+    max-width: 400px;
+    width: 60vw;
+    height: auto;
+    border-radius: 8px;
+}
+
+/* ===== Футер ===== */
+.site-footer {
+    width: 100%;
+    max-width: 1200px;
+    text-align: center;
+    padding: 40px 20px 20px;
+    margin-top: 40px;
+    color: #6a7a78;
+    font-size: 0.85em;
+    border-top: 1px solid rgba(159, 217, 208, 0.2);
+}
+.site-footer p { margin: 0; }
+body.light .site-footer {
+    color: #6a7a78;
+    border-top-color: rgba(74, 138, 128, 0.2);
+}
+
+/* ===== Светлая тема ===== */
+body.light {
+    background-color: #eef4f2 !important;
+    color: #1a2a2a !important;
+}
+body.light.zone-1 { background-color: #eef4f2 !important; }
+body.light.zone-2 { background-color: #e4eee8 !important; }
+body.light.zone-3 { background-color: #d8e4de !important; }
+
+body.light h1 { color: #2a6a60 !important; }
+body.light h3 { color: #4a6a60 !important; }
+
+/* ===== Бонусы: Flesh-block (Starstorm) ===== */
+.flesh-block {
+    position: relative;
+    display: inline-block;
+}
+
+.flesh-icon {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    box-shadow: 0 0 20px rgba(159, 217, 208, 0.6);
+}
+
+.flesh-icon:hover {
+    transform: scale(1.1);
+}
+
+#flesh-tooltip {
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    padding: 15px;
+    background: #16242a;
+    color: #e8eef0;
+    border: 2px solid #9fd9d0;
+    border-radius: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+    display: none;
+    z-index: 50;
+}
+
+body.light #flesh-tooltip {
+    background: #eef4f2;
+    color: #1a2a2a;
+    border-color: #4a8a80;
+}
+
+/* ===== Центрируем иконки бонусов ===== */
+.bonus-icons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 40px;
+}
+
+/* ===== Кнопка «Изменить» в репликах Mirana ===== */
+.phrase button {
+    background: #16242a !important;
+    color: #9fd9d0 !important;
+    border: 2px solid #9fd9d0 !important;
+    border-radius: 8px !important;
+    padding: 6px 16px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    transition: background .2s, color .2s !important;
+}
+
+.phrase button:hover {
+    background: #9fd9d0 !important;
+    color: #0f1a1f !important;
+}
+
+body.light .phrase button {
+    background: #eef4f2 !important;
+    color: #2a6a60 !important;
+    border-color: #4a8a80 !important;
+}
+
+body.light .phrase button:hover {
+    background: #4a8a80 !important;
+    color: #ffffff !important;
+}
+
+/* ===== Слайдер уровней Mirana: цвета ===== */
+.level-slider-block {
+    background: rgba(22, 36, 42, 0.7) !important;
+    border-color: #9fd9d0 !important;
+}
+
+body.light .level-slider-block {
+    background: rgba(255, 255, 255, 0.7) !important;
+}
+
+.level-label {
+    color: #9fd9d0 !important;
+}
+
+#level-value {
+    color: #b8e0d8 !important;
+}
+
+body.light .level-label {
+    color: #2a6a60 !important;
+}
+
+body.light #level-value {
+    color: #4a8a80 !important;
+}
+
+#level-slider {
+    accent-color: #9fd9d0 !important;
+}
+
+body.light #level-slider {
+    accent-color: #4a8a80 !important;
+}
+
+.level-stat-row {
+    border-bottom-color: rgba(159, 217, 208, 0.15) !important;
+}
+
+body.light .level-stat-row {
+    border-bottom-color: rgba(74, 138, 128, 0.15) !important;
+}
+
+.level-stat-name {
+    color: #b8c8c8 !important;
+}
+
+body.light .level-stat-name {
+    color: #4a6a60 !important;
+}
+
+.level-stat-val {
+    color: #e8eef0 !important;
+}
+
+body.light .level-stat-val {
+    color: #1a2a2a !important;
+}
+
+/* ===== Слайдер уровней Mirana: отступы ===== */
+.level-slider-block {
+    padding: 24px 32px 28px !important;
+    box-sizing: border-box !important;
+}
+
+.level-label {
+    margin-bottom: 14px !important;
+    padding-left: 2px !important;
+}
+
+#level-slider {
+    margin: 6px 0 22px !important;
+}
+
+.level-stats {
+    padding: 0 4px !important;
+}
+
+.level-stat-row {
+    padding: 10px 6px !important;
+}
+
+.level-stat-name {
+    padding-right: 12px !important;
+}
+
+.level-stat-val {
+    text-align: right !important;
+}
+
+@media (max-width: 600px) {
+    .arrow-zone {
+        height: 150px;
+    }
+    #arrow-projectile {
+        width: 60px;
+        height: 18px;
+    }
+    #mirana-sprite {
+        width: 70px;
+        height: 70px;
+        right: 20px;
+    }
+    #arrow-hit-flash {
+        width: 80px;
+        height: 80px;
+        right: 15px;
+    }
+}

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карточка персонажа Hoodwink (Dota 2)</title>
+    <link rel="stylesheet" href="css/pudge.css">
+    <link rel="stylesheet" href="css/hoodwink.css">
+</head>
+<body>
+
+    <button id="theme-btn" onclick="toggleTheme()">Светлая</button>
+    <a href="index.html" class="back-link">← На главную</a>
+    <a href="auth.html" class="auth-link" id="auth-link">Войти / Регистрация</a>
+
+    <h1>Hoodwink — Лесная Плутовка</h1>
+    <h3>«Who said you could stroll in my woods?»</h3>
+
+    <div class="role-block">
+        <span class="role-tag">Саппорт</span>
+        <span class="role-tag">Керри</span>
+        <span class="role-tag">Escape</span>
+        <span class="role-tag">Позиция 4 / 5</span>
+    </div>
+
+    <p class="difficulty">Сложность: <span class="stars">★★☆</span></p>
+
+    <!-- ===== МИНИ-ИГРА: Bushwhack ===== -->
+    <div class="hoodwink-game-zone" id="hoodwink-game-zone">
+
+        <!-- Деревья -->
+        <div class="tree" style="left: 25%;">
+            <img src="images/items/tree.png" alt="Дерево" class="tree-img" draggable="false">
+        </div>
+        <div class="tree" style="left: 50%;">
+            <img src="images/items/tree.png" alt="Дерево" class="tree-img" draggable="false">
+        </div>
+        <div class="tree" style="left: 75%;">
+            <img src="images/items/tree.png" alt="Дерево" class="tree-img" draggable="false">
+        </div>
+
+        <!-- Враг (Pudge), ходит туда-сюда -->
+        <div id="enemy-sprite" style="background-image: url('images/characters/pudge.png');"></div>
+
+        <!-- Сеть-ловушка -->
+        <img id="bushwhack-net" src="images/items/bushwhack.png" alt="Bushwhack" draggable="false">
+
+        <!-- Звёзды оглушения -->
+        <div id="stun-stars" class="stun-stars">
+            <span class="stun-star">★</span>
+            <span class="stun-star">★</span>
+            <span class="stun-star">★</span>
+        </div>
+
+        <!-- Всплывающий текст -->
+        <div id="hit-label"></div>
+    </div>
+
+    <p class="charge-info">Поймано врагов: <span id="game-count">0</span></p>
+    <button id="reset-game-btn" onclick="resetGameCount()">Сбросить счётчик</button>
+
+    <hr>
+
+    <!-- ===== ОПИСАНИЕ + СПОСОБНОСТИ ===== -->
+    <div class="container_info">
+        <div class="left-column">
+            <div class="skin-name-wrapper">
+                <p class="current-skin-name" id="current-skin-name"></p>
+            </div>
+
+            <img src="images/characters/hoodwink.png" alt="Hoodwink" class="Main_image">
+
+            <div class="skin-picker">
+                <p class="skin-label">Выбери скин:</p>
+                <div class="skin-thumbnails">
+                    <div class="skin-thumb active"
+                         data-skin="images/characters/hoodwink.png"
+                         data-name=""
+                         onclick="applySkin(this)">
+                        <img src="images/characters/hoodwink.png" alt="Базовый">
+                    </div>
+                    <div class="skin-thumb"
+                         data-skin="images/skins/hoodwink/skin1.png"
+                         data-name="Forest Trickster"
+                         onclick="applySkin(this)">
+                        <img src="images/skins/hoodwink/skin1.png" alt="Forest Trickster">
+                    </div>
+                    <div class="skin-thumb"
+                         data-skin="images/skins/hoodwink/skin2.png"
+                         data-name="Autumn Prowler"
+                         onclick="applySkin(this)">
+                        <img src="images/skins/hoodwink/skin2.png" alt="Autumn Prowler">
+                    </div>
+                    <div class="skin-thumb"
+                         data-skin="images/skins/hoodwink/skin3.png"
+                         data-name="Shadow Nut"
+                         onclick="applySkin(this)">
+                        <img src="images/skins/hoodwink/skin3.png" alt="Shadow Nut">
+                    </div>
+                </div>
+                <button id="reset-skin-btn" onclick="resetSkin()">Сбросить скин</button>
+            </div>
+        </div>
+
+        <div class="info-text">
+            <p class="Text_photo">
+            Hoodwink всегда спешит туда, где ждёт беда, и готова противостоять любой угрозе из призрачного леса, ставшего ей домом. Даже с тяжёлым арбалетом она мимолётно прошмыгивает меж веток и листьев, и выследить её в бою почти невозможно. На мгновение потеряете её из виду, и она уже у вас за спиной — а ваша остолбенелая туша висит в её сетях.
+            </p>
+
+            <h2>Способности Hoodwink</h2>
+
+            <!-- Q - Acorn Shot -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/hoodwink/1_acorn_shot.png" alt="Acorn Shot" class="ability-icon">
+                    <span class="ability-key">Q</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Acorn Shot</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> направленная на существо</span>
+                            <span><b>ДЕЙСТВУЕТ НА:</b> вражеских существ</span>
+                            <span><b>ТИП УРОНА:</b> физический</span>
+                            <span><b>СКВОЗЬ НЕВОСПРИИМЧИВОСТЬ К МАГИИ:</b> нет</span>
+                        </div>
+                        <p>Герой совершает атаку увеличенной дальности, зарядив особый жёлудь, который отскакивает во врагов неподалёку, а также замедляет всех жертв и наносит им базовый урон, к которому прибавляется доля урона от атаки.</p>
+                        <p>Можно применить на точку, чтобы создать дерево, после чего жёлудь отскочит в ближайших врагов. Если включить альтернативное применение, способность всегда будет применяться на точку.</p>
+                        <div class="hook-stats">
+                            <span><b>БАЗОВЫЙ УРОН:</b> 45 / 90 / 135 / 180</span>
+                            <span><b>ДОЛЯ УРОНА ОТ АТАКИ:</b> 80%</span>
+                            <span><b>ОТСКОКОВ:</b> 2 / 3 / 4 / 5</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ ЗАМЕДЛЕНИЯ:</b> 0.3</span>
+                            <span><b>ЗАМЕДЛЕНИЕ ПЕРЕДВИЖЕНИЯ:</b> 100%</span>
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 19 / 16 / 13 / 10</span>
+                            <span><b>МАНА:</b> 70 / 80 / 90 / 100</span>
+                        </div>
+                        <p class="quote">Прохвостка совсем не привередливая, но из желудей дубового и железного дерева получаются самые эффективные снаряды — их она и припасла больше всего.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- W - Bushwhack -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/hoodwink/2_bushwhack.png" alt="Bushwhack" class="ability-icon">
+                    <span class="ability-key">W</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Bushwhack</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> направленная на точку</span>
+                            <span><b>ТИП УРОНА:</b> магический</span>
+                            <span><b>МОЖНО РАЗВЕЯТЬ:</b> сильным развеиванием</span>
+                        </div>
+                        <p>Герой бросает сеть-ловушку, которая оглушает врагов в выбранной области, если в ней есть деревья. Жертвы получают урон, притягиваются к ближайшему дереву и лишаются обзора на время оглушения.</p>
+                        <div class="hook-stats">
+                            <span><b>РАДИУС:</b> 265</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ ОГЛУШЕНИЯ:</b> 1.5 / 1.7 / 1.9 / 2.1</span>
+                            <span><b>СУММАРНЫЙ УРОН:</b> 90 / 180 / 270 / 360</span>
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 15 / 14 / 13 / 12</span>
+                            <span><b>МАНА:</b> 90 / 100 / 110 / 120</span>
+                        </div>
+                        <p class="quote">Прохвостка предпочитает устраивать засады в зарослях железных деревьев, но самые осмотрительные гости туманной рощи не теряют бдительности никогда.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E - Scurry -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/hoodwink/3_scurry.png" alt="Scurry" class="ability-icon">
+                    <span class="ability-key">E</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Scurry</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> ненаправленная</span>
+                        </div>
+                        <p>Ненадолго ускоряет передвижение и позволяет проходить сквозь существ и деревья. На время действия также умножает шанс перенаправления атаки от Mistwoods Wayfarer на 2.</p>
+                        <div class="hook-stats">
+                            <span><b>ДОП. СКОРОСТЬ ПЕРЕДВИЖЕНИЯ:</b> 15% / 20% / 25% / 30%</span>
+                            <span><b>ДЛИТЕЛЬНОСТЬ:</b> 3.5 / 4 / 4.5 / 5</span>
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 0</span>
+                            <span><b>МАНА:</b> 35</span>
+                        </div>
+                        <p class="quote">В роще Томо'кан нет ни норки, ни веточки, куда не дотянулись бы лапки Прохвостки.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- R - Sharpshooter -->
+            <div class="ability">
+                <div class="ability-icon-wrap">
+                    <img src="images/abilities/hoodwink/4_sharpshooter.png" alt="Sharpshooter" class="ability-icon">
+                    <span class="ability-key ultimate">R</span>
+                </div>
+                <div class="ability-text">
+                    <p class="Name spoiler-btn"><b>Sharpshooter — Ультимейт</b></p>
+                    <div class="ability-desc">
+                        <div class="hook-stats">
+                            <span><b>СПОСОБНОСТЬ:</b> направленная на точку</span>
+                            <span><b>ТИП УРОНА:</b> магический</span>
+                            <span><b>СКВОЗЬ НЕВОСПРИИМЧИВОСТЬ К МАГИИ:</b> нет</span>
+                            <span><b>МОЖНО РАЗВЕЯТЬ:</b> да</span>
+                        </div>
+                        <p>Герой готовит смертельный выстрел из своего арбалета. Он наносит вражескому герою огромный урон, замедляет его и накладывает истощение. Урон и длительность эффекта становятся максимальными спустя 3 сек. подготовки, а выстрел происходит автоматически спустя 5 сек.</p>
+                        <p>Отдача отталкивает героя назад на расстояние в 350. Наносит задетым крипам половину урона.</p>
+                        <div class="hook-stats">
+                            <span><b>СКОРОСТЬ СНАРЯДА:</b> 2200</span>
+                            <span><b>МАКС. ВРЕМЯ ПОДГОТОВКИ:</b> 3</span>
+                            <span><b>МАКС. УРОН:</b> 600 / 975 / 1350</span>
+                            <span><b>МАКС. ДЛИТЕЛЬНОСТЬ ЭФФЕКТА:</b> 5</span>
+                            <span><b>ЗАМЕДЛЕНИЕ ПЕРЕДВИЖЕНИЯ:</b> 30% / 40% / 50%</span>
+                            <span><b>ПЕРЕЗАРЯДКА:</b> 45</span>
+                            <span><b>МАНА:</b> 150 / 200 / 250</span>
+                        </div>
+                        <p class="quote">Первый арбалет-самострел Прохвостка нашла по случайности, но теперь она холит и лелеет свой собственный — и, разумеется, некоторые его детали она у кого-то стянула или добыла другим способом.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Бонусы -->
+            <div class="bonus-icons">
+                <div class="flesh-block">
+                    <img src="images/items/passive.jpg" alt="Mistwoods Wayfarer" id="flesh-icon" class="flesh-icon">
+                    <div id="flesh-tooltip"></div>
+                </div>
+                <div class="shard-block">
+                    <img src="images/items/shard.webp" alt="Aghanim's Shard" id="shard-icon" class="shard-icon">
+                    <div id="shard-tooltip"></div>
+                </div>
+                <div class="scepter-block">
+                    <img src="images/items/scepter.png" alt="Aghanim's Scepter" id="scepter-icon" class="scepter-icon">
+                    <div id="scepter-tooltip"></div>
+                </div>
+                <div class="talent-block">
+                    <img src="images/abilities/hoodwink/talent_tree.png" alt="Talent Tree" id="talent-icon" class="talent-icon">
+                    <div id="talent-tooltip">
+                        <img src="images/abilities/hoodwink/talent_tree_big.png" alt="Дерево талантов Hoodwink">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ХАРАКТЕРИСТИКИ ===== -->
+    <h2>Характеристики :</h2>
+
+    <div class="stats-bars">
+        <div class="stat-row">
+            <span class="stat-label">Урон</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="80%"></div></div>
+            <span class="stat-num">4 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Мобильность</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="90%"></div></div>
+            <span class="stat-num">5 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Контроль</span>
+            <div class="stat-bar"><div class="stat-fill" data-width="80%"></div></div>
+            <span class="stat-num">4 / 5</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Живучесть</span>
+            <div class="stat-bar"><div class="stat-fill low" data-width="40%"></div></div>
+            <span class="stat-num">2 / 5</span>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ПРИРОСТ ПО УРОВНЯМ ===== -->
+    <h2>Прирост по уровням</h2>
+
+    <div class="level-slider-block">
+        <label for="level-slider" class="level-label">Уровень: <span id="level-value">1</span></label>
+        <input type="range" id="level-slider" min="1" max="30" value="1" step="1">
+
+        <div class="level-stats">
+            <div class="level-stat-row"><span class="level-stat-name">Сила</span><span class="level-stat-val" id="stat-str">16.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Ловкость</span><span class="level-stat-val" id="stat-agi">22.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Интеллект</span><span class="level-stat-val" id="stat-int">21.0</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Здоровье</span><span class="level-stat-val" id="stat-hp">472</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Мана</span><span class="level-stat-val" id="stat-mp">327</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Броня</span><span class="level-stat-val" id="stat-armor">3.67</span></div>
+            <div class="level-stat-row"><span class="level-stat-name">Урон</span><span class="level-stat-val" id="stat-dmg">45–51</span></div>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ПЛЮСЫ И МИНУСЫ ===== -->
+    <h2>Плюсы и минусы</h2>
+
+    <div class="pros-cons">
+        <div class="pros">
+            <h3>Плюсы героя</h3>
+            <ul>
+                <li><b>Высокий взрывной урон:</b> связка Acorn Shot, Bushwhack и Sharpshooter позволяет быстро добивать цели с 6-го уровня.</li>
+                <li><b>Контроль и отключение пассивок:</b> Bushwhack оглушает по области рядом с деревьями и лишает обзора, а Sharpshooter накладывает эффект «истощения» (Break).</li>
+                <li><b>Отличная мобильность и выживаемость у деревьев:</b> Scurry даёт прибавку к скорости и беспрепятственное передвижение, а врождённая Mistwoods Wayfarer перенаправляет часть вражеских атак в ближайшее дерево.</li>
+                <li><b>Гибкость в драфте и сборках:</b> подходит для ранних гангов в связке с кором и легко адаптируется под нужды команды по предметам.</li>
+            </ul>
+        </div>
+        <div class="cons">
+            <h3>Минусы героя</h3>
+            <ul>
+                <li><b>Зависимость от деревьев:</b> без них слабее работают Bushwhack, Scurry и пассивная защита от атак.</li>
+                <li><b>Малый запас здоровья:</b> герой тонкий и быстро погибает при попадании под плотный фокус или контроль.</li>
+                <li><b>Сложность реализации и задержки:</b> Bushwhack и Sharpshooter требуют точности и времени на подготовку — враги могут увернуться, а ультимейт легко сбить станом.</li>
+                <li><b>Расход маны:</b> агрессия на линии и использование ультимейта требуют следить за запасом маны.</li>
+            </ul>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ЧАСТЫЕ СБОРКИ ===== -->
+    <h2>Частые сборки</h2>
+
+    <div class="builds-section">
+        <button class="build-tab active" onclick="showBuild('pos4', this)">Позиция 4</button>
+        <button class="build-tab" onclick="showBuild('pos5', this)">Позиция 5</button>
+
+        <div class="build-item active" id="build-pos4">
+            <img src="images/builds/hoodwink/pos4.png" alt="Сборка Позиция 4">
+        </div>
+        <div class="build-item" id="build-pos5">
+            <img src="images/builds/hoodwink/pos5.png" alt="Сборка Позиция 5">
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ===== ФОРМА РЕДАКТИРОВАНИЯ РЕПЛИК ===== -->
+    <form id="form" style="display: none;" onsubmit="save(event)">
+        <h3>Редактирование реплики</h3>
+        <label>Действие:</label>
+        <input type="text" id="inpTitle" required maxlength="60" />
+        <label>Текст:</label>
+        <textarea id="inpText" required maxlength="300"></textarea>
+        <br /><br />
+        <button type="submit">Сохранить</button>
+        <button type="button" onclick="closeForm()">Отмена</button>
+        <input type="hidden" id="editId" />
+    </form>
+
+    <!-- ===== РЕПЛИКИ ===== -->
+    <div class="phrases-section">
+        <h2>Любимые реплики Hoodwink</h2>
+
+        <div class="phrases">
+            <div class="phrase">
+                <h3 id="title1">Снаряжение</h3>
+                <p id="text1">«Don't even think about it, I can drop the lot of you before you can spit.»</p>
+                <button onclick="edit(1)">Изменить</button>
+                <button class="sound-btn" id="sound1" onclick="playPhrase(1)" title="Прослушать">
+                    <img src="audio/icon.png" alt="▶" class="sound-icon">
+                </button>
+            </div>
+            <div class="phrase">
+                <h3 id="title2">Появление</h3>
+                <p id="text2">«Ehhh, there's some nice woodland around here. Guess I could be bothered.»</p>
+                <button onclick="edit(2)">Изменить</button>
+                <button class="sound-btn" id="sound2" onclick="playPhrase(2)" title="Прослушать">
+                    <img src="audio/icon.png" alt="▶" class="sound-icon">
+                </button>
+            </div>
+            <div class="phrase">
+                <h3 id="title3">Насмешка</h3>
+                <p id="text3">«There's a lot of more we could do with a bag if you ask me. Which no one ever does. Because why on earth would they? We're not exactly talking about geniuses are we? Honestly, there's a real lack of imagination around here.»</p>
+                <button onclick="edit(3)">Изменить</button>
+                <button class="sound-btn" id="sound3" onclick="playPhrase(3)" title="Прослушать">
+                    <img src="audio/icon.png" alt="▶" class="sound-icon">
+                </button>
+            </div>
+        </div>
+
+        <div class="phrases-actions">
+            <button id="reset-btn" onclick="resetPhrases()">Сбросить реплики</button>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Game Character Portal · Учебный проект · FastAPI + PostgreSQL · 2026</p>
+    </footer>
+
+    <script>
+        // ===== Зоны фона (как у Pudge) =====
+        document.addEventListener("mousemove", function(e) {
+            let y = e.clientY, h = window.innerHeight;
+            document.body.classList.remove("zone-1", "zone-2", "zone-3");
+            if (y < h / 3) document.body.classList.add("zone-1");
+            else if (y < h * 2 / 3) document.body.classList.add("zone-2");
+            else document.body.classList.add("zone-3");
+        });
+
+        // ===== Тема =====
+        function toggleTheme() {
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (body.classList.contains("light")) {
+                body.classList.remove("light");
+                btn.innerHTML = "Светлая";
+                localStorage.setItem("theme", "dark");
+            } else {
+                body.classList.add("light");
+                btn.innerHTML = "Тёмная";
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        (function applySavedTheme() {
+            var theme = localStorage.getItem("theme");
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (theme === "light") {
+                body.classList.add("light");
+                if (btn) btn.innerHTML = "Тёмная";
+            }
+        })();
+
+        // ===== МИНИ-ИГРА: Bushwhack =====
+        const gameZone = document.getElementById("hoodwink-game-zone");
+        const enemy = document.getElementById("enemy-sprite");
+        const net = document.getElementById("bushwhack-net");
+        const stunStars = document.getElementById("stun-stars");
+        const hitLabel = document.getElementById("hit-label");
+        const gameCountEl = document.getElementById("game-count");
+
+        let gameCount = 0;
+        let enemyX = 50;
+        let enemyDir = 1;
+        let enemySpeed = 0.22;
+        let isStunned = false;
+
+        const TREES = [25, 50, 75];
+        const ZONE_RADIUS_PCT = 5;
+
+        function enemyIsInZone() {
+            return TREES.some(function (treeX) {
+                return Math.abs(enemyX - treeX) <= ZONE_RADIUS_PCT;
+            });
+        }
+
+        function moveEnemy() {
+            if (isStunned) return;
+            enemyX += enemyDir * enemySpeed;
+            if (enemyX >= 90) { enemyX = 90; enemyDir = -1; }
+            if (enemyX <= 10) { enemyX = 10; enemyDir = 1; }
+            enemy.style.left = enemyX + "%";
+        }
+
+        function loop() {
+            moveEnemy();
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+
+        function showLabel(text, cls) {
+            hitLabel.textContent = text;
+            hitLabel.className = "";
+            void hitLabel.offsetWidth;
+            hitLabel.classList.add("show", cls);
+        }
+
+        function catchEnemy() {
+            if (isStunned) return;
+
+            const inZone = enemyIsInZone();
+
+            if (!inZone) {
+                showLabel("Промах!", "miss");
+                return;
+            }
+
+            const rect = gameZone.getBoundingClientRect();
+            const enemyRect = enemy.getBoundingClientRect();
+            const relX = enemyRect.left - rect.left + enemyRect.width / 2;
+            const relY = enemyRect.top - rect.top + enemyRect.height / 2;
+
+            net.style.left = relX + "px";
+            net.style.top = relY + "px";
+            net.classList.remove("show");
+            void net.offsetWidth;
+            net.classList.add("show");
+
+            stunStars.style.left = (relX - 40) + "px";
+            stunStars.style.top = (relY - 50) + "px";
+            stunStars.classList.add("show");
+
+            gameCount++;
+            gameCountEl.textContent = gameCount;
+            showLabel("Поймано! +1", "success");
+
+            isStunned = true;
+            enemy.classList.add("stunned");
+
+            setTimeout(function () {
+                stunStars.classList.remove("show");
+                enemy.classList.remove("stunned");
+                isStunned = false;
+            }, 1400);
+        }
+
+        enemy.addEventListener("click", function (e) {
+            e.stopPropagation();
+            catchEnemy();
+        });
+
+        function resetGameCount() {
+            gameCount = 0;
+            gameCountEl.textContent = 0;
+        }
+
+        // ===== РЕПЛИКИ =====
+        function edit(num) {
+            document.getElementById("form").style.display = "block";
+            document.getElementById("editId").value = num;
+            document.getElementById("inpTitle").value = document.getElementById("title" + num).textContent;
+            document.getElementById("inpText").value = document.getElementById("text" + num).textContent;
+            document.getElementById("form").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function save(event) {
+            event.preventDefault();
+            let num = document.getElementById("editId").value;
+            let title = document.getElementById("inpTitle").value.trim();
+            let text = document.getElementById("inpText").value.trim();
+            if (!title || !text) {
+                alert("Заполните оба поля!");
+                return;
+            }
+            document.getElementById("title" + num).textContent = title;
+            document.getElementById("text" + num).textContent = text;
+
+            const sBtn = document.getElementById("sound" + num);
+            if (sBtn) sBtn.remove();
+
+            closeForm();
+        }
+
+        function closeForm() {
+            document.getElementById("form").style.display = "none";
+            document.getElementById("inpTitle").value = "";
+            document.getElementById("inpText").value = "";
+            document.getElementById("editId").value = "";
+        }
+
+        function resetPhrases() {
+            const defaults = {
+                1: { title: "Снаряжение", text: "«Don't even think about it, I can drop the lot of you before you can spit.»" },
+                2: { title: "Появление",  text: "«Ehhh, there's some nice woodland around here. Guess I could be bothered.»" },
+                3: { title: "Насмешка",   text: "«There's a lot of more we could do with a bag if you ask me. Which no one ever does. Because why on earth would they? We're not exactly talking about geniuses are we? Honestly, there's a real lack of imagination around here.»" }
+            };
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById("title" + i).textContent = defaults[i].title;
+                document.getElementById("text" + i).textContent  = defaults[i].text;
+            }
+
+            for (let i = 1; i <= 3; i++) {
+                const phraseDiv = document.getElementById("title" + i).closest(".phrase");
+                if (phraseDiv && !phraseDiv.querySelector(".sound-btn")) {
+                    const btn = document.createElement("button");
+                    btn.className = "sound-btn";
+                    btn.id = "sound" + i;
+                    btn.title = "Прослушать";
+                    btn.innerHTML = '<img src="audio/icon.png" alt="▶" class="sound-icon">';
+                    btn.onclick = (function(n){ return function(){ playPhrase(n); }; })(i);
+                    const editBtn = phraseDiv.querySelector("button[onclick^='edit']");
+                    if (editBtn) editBtn.after(btn);
+                    else phraseDiv.appendChild(btn);
+                }
+            }
+
+            closeForm();
+            alert("Реплики сброшены к исходным!");
+        }
+
+        // ===== ЗВУК РЕПЛИК =====
+        const PHRASE_AUDIO = {
+            1: "audio/hoodwink/phrase1.mp3",
+            2: "audio/hoodwink/phrase2.mp3",
+            3: "audio/hoodwink/phrase3.mp3"
+        };
+
+        let currentPhraseAudio = null;
+
+        function playPhrase(num) {
+            const src = PHRASE_AUDIO[num];
+            if (!src) return;
+            if (currentPhraseAudio) {
+                currentPhraseAudio.pause();
+                currentPhraseAudio.currentTime = 0;
+            }
+            currentPhraseAudio = new Audio(src);
+            currentPhraseAudio.play().catch(function () {
+                // файла нет или браузер заблокировал — молча
+            });
+        }
+
+        // ===== ПОКАЗ СБОРОК =====
+        function showBuild(id, btn) {
+            document.querySelectorAll(".build-tab").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".build-item").forEach(item => item.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("build-" + id).classList.add("active");
+        }
+
+        // ===== СПОЙЛЕРЫ СПОСОБНОСТЕЙ =====
+        document.querySelectorAll(".spoiler-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                let desc = btn.nextElementSibling;
+                desc.classList.toggle("open");
+                btn.classList.toggle("open");
+            });
+        });
+
+        // ===== АНИМАЦИЯ ПОЛОСОК =====
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                document.querySelectorAll(".stat-fill").forEach(function (fill) {
+                    fill.style.width = fill.dataset.width;
+                });
+            }, 100);
+        });
+
+        // ===== СКИНЫ =====
+        function applySkin(thumbEl) {
+            var skinPath = thumbEl.getAttribute("data-skin");
+            var skinName = thumbEl.getAttribute("data-name");
+            if (!skinPath) return;
+            document.querySelector(".Main_image").src = skinPath;
+            var nameEl = document.getElementById("current-skin-name");
+            if (nameEl) nameEl.textContent = skinName || "";
+            document.querySelectorAll(".skin-thumb").forEach(function (t) {
+                t.classList.remove("active");
+            });
+            thumbEl.classList.add("active");
+        }
+
+        function resetSkin() {
+            document.querySelector(".Main_image").src = "images/characters/hoodwink.png";
+            var nameEl = document.getElementById("current-skin-name");
+            if (nameEl) nameEl.textContent = "";
+            document.querySelectorAll(".skin-thumb").forEach(function (t) {
+                t.classList.remove("active");
+            });
+            var first = document.querySelector(".skin-thumb");
+            if (first) first.classList.add("active");
+        }
+
+        // ===== TOOLTIPS =====
+        let fleshIcon = document.getElementById("flesh-icon");
+        let fleshTip = document.getElementById("flesh-tooltip");
+        if (fleshIcon) {
+            fleshIcon.addEventListener("mouseover", function() {
+                fleshTip.innerHTML = "<b>Mistwoods Wayfarer</b><br>Когда владельца способности атакуют, он может перенаправить атаку на ближайшее дерево.";
+                fleshTip.style.display = "block";
+            });
+            fleshIcon.addEventListener("mouseout", function() { fleshTip.style.display = "none"; });
+        }
+
+        let shardIcon = document.getElementById("shard-icon");
+        let shardTip = document.getElementById("shard-tooltip");
+        if (shardIcon) {
+            shardIcon.addEventListener("mouseover", function() {
+                shardTip.innerHTML = "<b>Aghanim's Shard — Hunter's Boomerang</b><br>Даёт новую способность: герой швыряет бумеранг, который летит по дуге и возвращается к владельцу при достижении цели. Бумеранг наносит урон всем врагам на пути и накладывает эффект, который замедляет жертв и увеличивает получаемый ими урон от заклинаний.<br><br><b>Радиус:</b> 150<br><b>Урон:</b> 200<br><b>Время действия:</b> 6<br><b>Замедление:</b> 25%<br><b>Доп. урон от заклинаний:</b> 20%<br><b>Перезарядка:</b> 20<br><b>Мана:</b> 125";
+                shardTip.style.display = "block";
+            });
+            shardIcon.addEventListener("mouseout", function() { shardTip.style.display = "none"; });
+        }
+
+        let scepterIcon = document.getElementById("scepter-icon");
+        let scepterTip = document.getElementById("scepter-tooltip");
+        if (scepterIcon) {
+            scepterIcon.addEventListener("mouseover", function() {
+                scepterTip.innerHTML = "<b>Aghanim's Scepter — Decoy</b><br>Даёт новую способность: герой становится невидимым, передвигается быстрее и создаёт иллюзию-обманку, которая начинает целиться способностью Sharpshooter с уменьшенным уроном в ближайшего вражеского героя. Если враг атакует эту иллюзию или применит на неё направленную способность, то она пропадёт, но бросит в обидчика слабую версию сети-ловушки от способности Bushwhack.<br><br><b>Время жизни иллюзии:</b> 6<br><b>Радиус оглушения:</b> 250<br><b>Длительность оглушения:</b> 1.6<br><b>Доп. скорость передвижения:</b> 15%<br><b>Урон от Sharpshooter:</b> 60%<br><b>Перезарядка:</b> 30<br><b>Мана:</b> 60";
+                scepterTip.style.display = "block";
+            });
+            scepterIcon.addEventListener("mouseout", function() { scepterTip.style.display = "none"; });
+        }
+
+        let talentIcon = document.getElementById("talent-icon");
+        let talentTip = document.getElementById("talent-tooltip");
+        if (talentIcon) {
+            talentIcon.addEventListener("mouseover", function() { talentTip.style.display = "block"; });
+            talentIcon.addEventListener("mouseout", function() { talentTip.style.display = "none"; });
+        }
+
+        // ===== Кнопка «Войти» =====
+        function updateAuthLink() {
+            const link = document.getElementById("auth-link");
+            if (!link) return;
+
+            const token = localStorage.getItem("token");
+            const user = localStorage.getItem("user");
+
+            if (token && user) {
+                const u = JSON.parse(user);
+                link.textContent = `Привет, ${u.username}`;
+                link.classList.add("logged-in");
+                link.href = "#";
+                link.onclick = function (e) {
+                    e.preventDefault();
+                    if (confirm("Выйти из аккаунта?")) {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        location.reload();
+                    }
+                };
+            } else {
+                link.textContent = "Войти / Регистрация";
+                link.classList.remove("logged-in");
+                link.href = "auth.html";
+                link.onclick = null;
+            }
+        }
+
+        updateAuthLink();
+
+        // ===== СЛАЙДЕР УРОВНЕЙ HOODWINK =====
+        (function initLevelSlider() {
+            const BASE_STR = 16, STR_GAIN = 2.0;
+            const BASE_AGI = 22, AGI_GAIN = 3.6;
+            const BASE_INT = 21, INT_GAIN = 2.9;
+            const BASE_HP = 120;
+            const BASE_DMG_LOW = 45, BASE_DMG_HIGH = 51;
+
+            const slider = document.getElementById("level-slider");
+            if (!slider) return;
+
+            function attrBonus(lvl) {
+                if (lvl < 6) return 0;
+                return Math.min(lvl - 5, 7) * 2;
+            }
+
+            function updateLevel() {
+                const lvl = parseInt(slider.value, 10);
+                const g = lvl - 1;
+
+                const bonus = attrBonus(lvl);
+                const str = BASE_STR + STR_GAIN * g + bonus;
+                const agi = BASE_AGI + AGI_GAIN * g + bonus;
+                const int = BASE_INT + INT_GAIN * g + bonus;
+
+                document.getElementById("level-value").textContent = lvl;
+                document.getElementById("stat-str").textContent = str.toFixed(1);
+                document.getElementById("stat-agi").textContent = agi.toFixed(1);
+                document.getElementById("stat-int").textContent = int.toFixed(1);
+
+                document.getElementById("stat-hp").textContent = BASE_HP + Math.floor(str) * 22;
+                document.getElementById("stat-mp").textContent = Math.round(int * 12 + 75);
+                document.getElementById("stat-armor").textContent = (agi / 6).toFixed(2);
+
+                const dmgLow = Math.round(BASE_DMG_LOW + agi * 0.8);
+                const dmgHigh = Math.round(BASE_DMG_HIGH + agi * 0.8);
+                document.getElementById("stat-dmg").textContent = dmgLow + "–" + dmgHigh;
+            }
+
+            slider.addEventListener("input", updateLevel);
+            updateLevel();
+        })();
+    </script>
+
+<script src="js/character-nav.js"></script>
+
+</body>
+</html>

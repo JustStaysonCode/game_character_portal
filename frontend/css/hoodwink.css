@@ -1,0 +1,683 @@
+/* ============================================================
+   hoodwink.css — специфика страницы Hoodwink
+   Палитра: болотно-лесная + тёплый янтарь (без «ИИ-градиентов»)
+   Фон #151a14 · листва #7a9a5a · орех #b8913a · хвоя #3f5a3a
+   ============================================================ */
+
+/* ===== Зоны фона ===== */
+body.zone-1 { background-color: #151a14 !important; }
+body.zone-2 { background-color: #1b2419 !important; }
+body.zone-3 { background-color: #0e120d !important; }
+
+body.light.zone-1 { background-color: #eef2e8 !important; }
+body.light.zone-2 { background-color: #e0ead8 !important; }
+body.light.zone-3 { background-color: #d2e0c8 !important; }
+
+/* ===== Мини-игра Bushwhack ===== */
+.hoodwink-game-zone {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 220px;
+    margin: 20px auto;
+    border-radius: 8px;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* --- Деревья --- */
+.tree {
+    position: absolute;
+    bottom: 20px;
+    width: 80px;
+    height: 140px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.tree-img {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    display: block;
+}
+
+/* --- Враг (Pudge) --- */
+#enemy-sprite {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    width: 70px;
+    height: 70px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transform: translateX(-50%);
+    transition: left 0.08s linear;
+    z-index: 3;
+    cursor: pointer;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+#enemy-sprite.stunned {
+    animation: enemyStun 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes enemyStun {
+    0%   { transform: translateX(-50%) rotate(-8deg); }
+    100% { transform: translateX(-50%) rotate(8deg); }
+}
+
+/* --- Сеть-ловушка (картинка) --- */
+#bushwhack-net {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(-15deg);
+    transition: none;
+}
+
+#bushwhack-net.show {
+    animation: netDrop 1.4s ease-out;
+}
+
+@keyframes netDrop {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-15deg); }
+    20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1) rotate(20deg); }
+    80%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(160deg); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05) rotate(180deg); }
+}
+
+/* --- Звёзды оглушения --- */
+.stun-stars {
+    position: absolute;
+    width: 80px;
+    height: 30px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.stun-stars.show { opacity: 1; transform: scale(1); }
+
+.stun-star {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    font-size: 18px;
+    color: #ffe066;
+    text-shadow: 0 0 6px rgba(255, 224, 102, 0.9), 0 0 10px rgba(255, 180, 40, 0.6);
+    animation: stunOrbit 1s linear infinite;
+    transform-origin: 0 15px;
+}
+
+.stun-star:nth-child(1) { animation-delay: 0s; }
+.stun-star:nth-child(2) { animation-delay: -0.33s; }
+.stun-star:nth-child(3) { animation-delay: -0.66s; }
+
+@keyframes stunOrbit {
+    0%   { transform: rotate(0deg)   translateX(22px) rotate(0deg)   scale(0.7); opacity: 0.5; }
+    50%  { transform: rotate(180deg) translateX(22px) rotate(-180deg) scale(1);   opacity: 1; }
+    100% { transform: rotate(360deg) translateX(22px) rotate(-360deg) scale(0.7); opacity: 0.5; }
+}
+
+body.light .stun-star {
+    color: #d4a017;
+    text-shadow: 0 0 6px rgba(212, 160, 23, 0.8), 0 0 10px rgba(180, 120, 0, 0.5);
+}
+
+/* --- Всплывающий текст --- */
+#hit-label {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.4em;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+}
+
+#hit-label.show { animation: labelRise 0.9s ease-out; }
+
+@keyframes labelRise {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.8); }
+    20%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(1); }
+}
+
+#hit-label.success { color: #8fbf6a; }
+#hit-label.miss { color: #cc5555; }
+
+/* ===== Счётчик и кнопка ===== */
+.charge-info {
+    text-align: center;
+    margin: 16px 0;
+    font-size: 1.15em;
+    color: #a8b0a0;
+    font-weight: bold;
+}
+
+body.light .charge-info { color: #4a5a40; }
+
+#game-count { color: #b8913a; font-size: 1.35em; }
+body.light #game-count { color: #8a6420; }
+
+#reset-game-btn {
+    display: block;
+    margin: 0 auto 20px;
+    background: #20281e;
+    color: #d8dcd0;
+    border: 2px solid #4a6a42;
+    padding: 9px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    transition: background .2s, border-color .2s;
+}
+
+#reset-game-btn:hover {
+    background: #4a6a42;
+    border-color: #7a9a5a;
+    color: #f0f4e8;
+}
+
+/* ============================================================
+   ПАЛИТРА HOODWINK
+   ============================================================ */
+body {
+    background-color: #151a14 !important;
+    color: #d8dcd0 !important;
+}
+
+h1 { color: #b8913a !important; }
+h3 { color: #a8b0a0 !important; }
+
+#theme-btn {
+    background: #20281e !important;
+    color: #d8dcd0 !important;
+    border-color: #4a6a42 !important;
+}
+body.light #theme-btn {
+    background: #e8ece0 !important;
+    color: #2a3a24 !important;
+    border-color: #5a7a4a !important;
+}
+
+a.back-link {
+    color: #a8b0a0 !important;
+    background: #1b211a !important;
+}
+a.back-link:hover {
+    background: #4a6a42 !important;
+    color: #f0f4e8 !important;
+}
+body.light a.back-link {
+    color: #4a5a40 !important;
+    background: #e8ece0 !important;
+}
+
+a.auth-link {
+    color: #a8b0a0 !important;
+    border-color: #4a6a42 !important;
+    background: #1b211a !important;
+}
+a.auth-link:hover {
+    background: #4a6a42 !important;
+    color: #f0f4e8 !important;
+}
+a.auth-link.logged-in {
+    color: #d8dcd0 !important;
+    border-color: transparent !important;
+    background: transparent !important;
+}
+a.auth-link.logged-in:hover {
+    color: #b8913a !important;
+    text-decoration: underline;
+}
+body.light a.auth-link {
+    color: #4a5a40 !important;
+    background: #e8ece0 !important;
+}
+body.light a.auth-link.logged-in {
+    color: #2a3a24 !important;
+    background: transparent !important;
+}
+
+.role-tag {
+    background: #20281e !important;
+    border-color: #4a6a42 !important;
+    color: #c8d0c0 !important;
+}
+body.light .role-tag {
+    background: #dde4d4 !important;
+    color: #2a3a24 !important;
+}
+
+.difficulty { color: #a8b0a0 !important; }
+
+hr {
+    background: #3f5a3a !important;
+    height: 1px !important;
+}
+
+.Text_photo {
+    background: #1b211a !important;
+    border-left-color: #7a9a5a !important;
+    color: #d8dcd0 !important;
+}
+body.light .Text_photo {
+    background: #f0f4e8 !important;
+    border-left-color: #5a7a4a !important;
+    color: #2a3a24 !important;
+}
+
+.Name { color: #b8913a !important; }
+body.light .Name { color: #8a6420 !important; }
+
+.ability { border-left: 3px solid #4a6a42 !important; }
+
+.ability-key {
+    background: #1b211a !important;
+    color: #c8d0c0 !important;
+    border-color: #4a6a42 !important;
+}
+.ability-key.ultimate {
+    background: #2a2018 !important;
+    color: #d8a850 !important;
+    border-color: #b8913a !important;
+}
+body.light .ability-key {
+    background: #e8ece0 !important;
+    color: #2a3a24 !important;
+}
+
+.hook-stats {
+    background: #1b211a !important;
+    border-left-color: #3f5a3a !important;
+}
+.hook-stats b { color: #7a9a5a !important; }
+body.light .hook-stats { background: #f0f4e8 !important; }
+body.light .hook-stats b { color: #4a6a42 !important; }
+
+.quote {
+    color: #8a9580 !important;
+    border-left-color: #b8913a !important;
+    font-style: italic;
+}
+
+.spoiler-btn:hover { border-left-color: #b8913a !important; }
+.spoiler-btn.open { border-left-color: #7a9a5a !important; }
+
+.stats-bars {
+    background: #1b211a !important;
+    border-color: #3f5a3a !important;
+}
+body.light .stats-bars { background: #f0f4e8 !important; }
+
+.stat-label { color: #d8dcd0 !important; }
+body.light .stat-label { color: #2a3a24 !important; }
+
+.stat-bar {
+    background: #0e120d !important;
+    border-color: #3f5a3a !important;
+}
+body.light .stat-bar { background: #dde4d4 !important; }
+
+.stat-fill { background: #7a9a5a !important; }
+.stat-fill.low { background: #6a6a5a !important; }
+
+.stat-num { color: #a8b0a0 !important; }
+
+.phrases-section h2 { color: #b8913a !important; }
+
+.phrase {
+    background: #1b211a !important;
+    border-left-color: #4a6a42 !important;
+}
+.phrase h3 { color: #b8913a !important; }
+.phrase p { color: #d8dcd0 !important; }
+body.light .phrase { background: #f0f4e8 !important; }
+body.light .phrase h3 { color: #8a6420 !important; }
+body.light .phrase p { color: #2a3a24 !important; }
+
+.phrase button {
+    background: #20281e !important;
+    color: #a8b0a0 !important;
+    border: 2px solid #4a6a42 !important;
+    border-radius: 6px !important;
+    padding: 6px 16px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    transition: background .2s, color .2s !important;
+}
+.phrase button:hover {
+    background: #b8913a !important;
+    color: #151a14 !important;
+    border-color: #b8913a !important;
+}
+body.light .phrase button {
+    background: #e8ece0 !important;
+    color: #4a6a42 !important;
+    border-color: #5a7a4a !important;
+}
+body.light .phrase button:hover {
+    background: #b8913a !important;
+    color: #fff !important;
+}
+
+/* ===== Сборки ===== */
+.build-tab {
+    background: #20281e !important;
+    color: #c8d0c0 !important;
+    border-color: #4a6a42 !important;
+}
+.build-tab:hover { background: #3f5a3a !important; color: #f0f4e8 !important; }
+.build-tab.active {
+    background: #b8913a !important;
+    border-color: #b8913a !important;
+    color: #151a14 !important;
+}
+.build-item img { border-color: #3f5a3a !important; }
+
+body.light .build-tab {
+    background: #e8ece0 !important;
+    color: #2a3a24 !important;
+    border-color: #5a7a4a !important;
+}
+
+/* ===== Форма редактирования реплик ===== */
+#form {
+    background: #1b211a !important;
+    border-color: #4a6a42 !important;
+}
+#form h3 { color: #b8913a !important; }
+#form label { color: #a8b0a0 !important; }
+#form input[type="text"],
+#form textarea {
+    background: #0e120d !important;
+    border-color: #3f5a3a !important;
+    color: #d8dcd0 !important;
+}
+body.light #form { background: #e8ece0 !important; }
+body.light #form input[type="text"],
+body.light #form textarea {
+    background: #fff !important;
+    color: #2a3a24 !important;
+}
+
+#reset-btn {
+    background: #20281e !important;
+    border-color: #4a6a42 !important;
+    color: #c8d0c0 !important;
+}
+#reset-btn:hover {
+    background: #4a6a42 !important;
+    color: #f0f4e8 !important;
+}
+
+/* ===== ГАЛЕРЕЯ СКИНОВ ===== */
+.skin-name-wrapper { text-align: center; width: 100%; }
+
+.current-skin-name {
+    display: none;
+    width: auto;
+    max-width: 100%;
+    text-align: center;
+    font-size: 1.05em;
+    font-weight: bold;
+    color: #b8913a;
+    margin: 0 auto 12px;
+    padding: 6px 14px;
+    background: #1b211a;
+    border-radius: 6px;
+    border-left: 4px solid #b8913a;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color .2s;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.current-skin-name:not(:empty) { display: inline-block; }
+body.light .current-skin-name {
+    color: #8a6420;
+    background: #f0f4e8;
+    border-left-color: #b8913a;
+}
+
+.skin-picker {
+    margin-top: 20px;
+    padding: 12px;
+    background: #1b211a;
+    border-left: 4px solid #3f5a3a;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+body.light .skin-picker { background: #f0f4e8; border-left-color: #5a7a4a; }
+
+.skin-label { color: #a8b0a0; font-size: 14px; font-weight: bold; margin: 0 0 4px; }
+body.light .skin-label { color: #4a5a40; }
+
+.skin-thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.skin-thumb {
+    width: 60px;
+    height: 60px;
+    flex: 0 0 auto;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid #2a3428;
+    transition: border-color .2s, transform .2s;
+    background: #0e120d;
+    box-sizing: border-box;
+}
+body.light .skin-thumb { background: #dde4d4; }
+
+.skin-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.skin-thumb:hover { transform: scale(1.06); border-color: #7a9a5a; }
+.skin-thumb.active { border-color: #b8913a; box-shadow: none; }
+body.light .skin-thumb.active { border-color: #b8913a; box-shadow: none; }
+
+#reset-skin-btn {
+    align-self: flex-start;
+    background: #20281e;
+    color: #c8d0c0;
+    border: 2px solid #3f5a3a;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+#reset-skin-btn:hover { background: #3f5a3a; color: #f0f4e8; }
+body.light #reset-skin-btn { background: #e8ece0; color: #2a3a24; border-color: #5a7a4a; }
+body.light #reset-skin-btn:hover { background: #5a7a4a; color: white; }
+
+/* ===== Бонусы ===== */
+.bonus-icons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 40px;
+}
+
+.shard-block, .scepter-block, .talent-block, .flesh-block {
+    position: relative;
+    display: inline-block;
+}
+
+.shard-icon, .scepter-icon, .talent-icon, .flesh-icon {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.flesh-icon { box-shadow: 0 0 10px rgba(122, 154, 90, 0.35); }
+.shard-icon { box-shadow: 0 0 10px rgba(100, 160, 200, 0.35); }
+.scepter-icon { box-shadow: 0 0 10px rgba(184, 145, 58, 0.4); }
+.talent-icon { box-shadow: 0 0 10px rgba(140, 110, 180, 0.35); }
+
+.shard-icon:hover, .scepter-icon:hover, .talent-icon:hover, .flesh-icon:hover {
+    transform: scale(1.08);
+}
+
+#shard-tooltip, #scepter-tooltip, #flesh-tooltip {
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    padding: 14px;
+    background: #1b211a;
+    color: #d8dcd0;
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: left;
+    display: none;
+    z-index: 50;
+}
+
+#shard-tooltip { border: 2px solid #4a6a42; }
+#scepter-tooltip { border: 2px solid #b8913a; }
+#flesh-tooltip { border: 2px solid #4a6a42; }
+
+body.light #shard-tooltip,
+body.light #scepter-tooltip,
+body.light #flesh-tooltip {
+    background: #f0f4e8;
+    color: #2a3a24;
+    border-color: #5a7a4a;
+}
+
+#talent-tooltip {
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px;
+    background: #1b211a;
+    border: 2px solid #4a6a42;
+    border-radius: 8px;
+    display: none;
+    z-index: 50;
+}
+
+#talent-tooltip img {
+    display: block;
+    max-width: 400px;
+    width: 60vw;
+    height: auto;
+    border-radius: 6px;
+}
+
+/* ===== Футер ===== */
+.site-footer {
+    width: 100%;
+    max-width: 1200px;
+    text-align: center;
+    padding: 40px 20px 20px;
+    margin-top: 40px;
+    color: #6a7560;
+    font-size: 0.85em;
+    border-top: 1px solid #2a3428;
+}
+.site-footer p { margin: 0; }
+body.light .site-footer { color: #6a7560; border-top-color: #c0ccb8; }
+
+/* ===== Светлая тема ===== */
+body.light {
+    background-color: #eef2e8 !important;
+    color: #2a3a24 !important;
+}
+body.light h1 { color: #8a6420 !important; }
+body.light h3 { color: #4a5a40 !important; }
+
+/* ===== Слайдер уровней Hoodwink ===== */
+.level-slider-block {
+    background: #1b211a !important;
+    border: 1px solid #3f5a3a !important;
+    padding: 24px 32px 28px !important;
+    box-sizing: border-box !important;
+    border-radius: 8px !important;
+}
+body.light .level-slider-block { background: #f0f4e8 !important; }
+
+.level-label { color: #a8b0a0 !important; margin-bottom: 14px !important; padding-left: 2px !important; }
+#level-value { color: #b8913a !important; }
+body.light .level-label { color: #4a5a40 !important; }
+body.light #level-value { color: #8a6420 !important; }
+
+#level-slider {
+    accent-color: #7a9a5a !important;
+    margin: 6px 0 22px !important;
+}
+body.light #level-slider { accent-color: #5a7a4a !important; }
+
+.level-stats { padding: 0 4px !important; }
+.level-stat-row {
+    border-bottom: 1px solid #2a3428 !important;
+    padding: 10px 6px !important;
+}
+body.light .level-stat-row { border-bottom-color: #c0ccb8 !important; }
+
+.level-stat-name { color: #a8b0a0 !important; padding-right: 12px !important; }
+body.light .level-stat-name { color: #4a5a40 !important; }
+
+.level-stat-val { color: #d8dcd0 !important; text-align: right !important; }
+body.light .level-stat-val { color: #2a3a24 !important; }
+
+@media (max-width: 600px) {
+    .hoodwink-game-zone {
+        height: 170px;
+    }
+    .tree {
+        width: 50px;
+        height: 100px;
+    }
+    #enemy-sprite {
+        width: 50px;
+        height: 50px;
+    }
+    #bushwhack-net {
+        width: 90px;
+        height: 90px;
+    }
+}

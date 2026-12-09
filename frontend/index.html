@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Character Portal</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body class="auth-page">
+
+    <button id="theme-btn" onclick="toggleTheme()">Светлая</button>
+    <a href="auth.html" class="auth-link" id="auth-link">Войти / Регистрация</a>
+
+    <div class="auth-card home-card">
+        <h1 class="home-title">Game Character Portal</h1>
+        <p class="home-subtitle">Выбери игру и персонажа</p>
+
+        <div class="games-grid">
+            <div class="game-card" onclick="selectGame('dota', 'Dota 2')">
+                <img src="images/games/dota2.jpg" alt="Dota 2"
+                     onerror="this.style.opacity='0.15'">
+                <div class="game-label">Dota 2</div>
+            </div>
+            <div class="game-card" onclick="selectGame('deadlock', 'Deadlock')">
+                <img src="images/games/Deadlock.jpg" alt="Deadlock"
+                     onerror="this.style.opacity='0.15'">
+                <div class="game-label">Deadlock</div>
+            </div>
+        </div>
+        <section class="characters-section" id="characters-section">
+            <div class="chars-header">
+                <h2 id="chars-title">Герои</h2>
+                <button class="auth-submit" style="width:auto; padding:8px 16px; margin:0;"
+                        onclick="backToGames()">← К выбору игры</button>
+            </div>
+            <div class="chars-grid" id="chars-grid">
+                <div class="loading">Загрузка персонажей...</div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="site-footer">
+        <p>Game Character Portal · Учебный проект · FastAPI + PostgreSQL · 2026</p>
+    </footer>
+
+    <script>
+        const API = "http://localhost:8000";
+        let currentGameSlug = null;
+
+        function toggleTheme() {
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (body.classList.contains("light")) {
+                body.classList.remove("light");
+                btn.innerHTML = "Светлая";
+                localStorage.setItem("theme", "dark");
+            } else {
+                body.classList.add("light");
+                btn.innerHTML = "Тёмная";
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        (function applySavedTheme() {
+            var theme = localStorage.getItem("theme");
+            var body = document.body;
+            var btn = document.getElementById("theme-btn");
+            if (theme === "light") {
+                body.classList.add("light");
+                if (btn) btn.innerHTML = "Тёмная";
+            } else {
+                body.classList.remove("light");
+                if (btn) btn.innerHTML = "Светлая";
+            }
+        })();
+
+        async function selectGame(slug, name) {
+            currentGameSlug = slug;
+            const section = document.getElementById("characters-section");
+            section.classList.add("active");
+            document.getElementById("chars-title").textContent = name + " — герои";
+            document.getElementById("chars-grid").innerHTML =
+                '<div class="loading">Загрузка персонажей...</div>';
+            try {
+                const res = await fetch(`${API}/api/games/${slug}/characters`);
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                if (!data.characters || data.characters.length === 0) {
+                    document.getElementById("chars-grid").innerHTML =
+                        '<p class="error-msg">Персонажи не найдены.</p>';
+                    return;
+                }
+                document.getElementById("chars-grid").innerHTML = data.characters.map(c => `
+                    <div class="char-card" onclick="goToCharacter('${slug}', '${c.slug}')">
+                        <img src="${c.image_url || ''}" alt="${c.name}"
+                             onerror="this.style.opacity='0.15'">
+                        <h3>${c.name}</h3>
+                        <p>${c.title}</p>
+                    </div>
+                `).join("");
+                section.scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (e) {
+                document.getElementById("chars-grid").innerHTML =
+                    '<p class="error-msg">Ошибка загрузки. Бэкенд запущен?</p>';
+                console.error(e);
+            }
+        }
+
+        function backToGames() {
+            currentGameSlug = null;
+            document.getElementById("characters-section").classList.remove("active");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function goToCharacter(gameSlug, charSlug) {
+            location.href = `${charSlug}.html`;
+        }
+
+        function updateAuthLink() {
+            const link = document.getElementById("auth-link");
+            if (!link) return;
+
+            const token = localStorage.getItem("token");
+            const user = localStorage.getItem("user");
+
+            if (token && user) {
+                const u = JSON.parse(user);
+                link.textContent = `Привет, ${u.username}`;
+                link.classList.add("logged-in");
+                link.href = "#";
+                link.onclick = function (e) {
+                    e.preventDefault();
+                    if (confirm("Выйти из аккаунта?")) {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        location.reload();
+                    }
+                };
+            } else {
+                link.textContent = "Войти / Регистрация";
+                link.classList.remove("logged-in");
+                link.href = "auth.html";
+                link.onclick = null;
+            }
+        }
+
+        updateAuthLink();
+    </script>
+</body>
+</html>
